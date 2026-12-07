@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>مدرستي تتنافس</title>
+<style>
+:root{--black:#111;--yellow:#f5c400;--mute:#666;--line:#e6e6e6;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--black);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,"Droid Arabic Kufi",system-ui,sans-serif;line-height:1.9;font-size:17px;-webkit-text-size-adjust:100%}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:#fff;border-bottom:1px solid var(--line);z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:8px}
+.logo{width:52px;height:52px;flex:none}
+.brand{font-weight:800;font-size:18px;white-space:nowrap}
+nav{margin-inline-start:auto;display:flex;gap:4px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--black);padding:6px 12px;font-size:15px;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--yellow);outline:none}
+@media(max-width:700px){nav{display:none}}
+.hero{padding:clamp(48px,10vw,104px) 0 clamp(44px,8vw,88px);text-align:start}
+.hero h1{margin:0 0 28px;font-size:clamp(34px,8.5vw,68px);line-height:1.2;font-weight:700}
+.m1{font-family:"Noto Naskh Arabic","Geeza Pro","Traditional Arabic",Amiri,serif;font-weight:700;color:var(--black);margin-inline-end:.12em}
+.tbox{display:inline-block;background:var(--black);color:#fff;padding:.15em .55em .25em;border-radius:4px}
+.slogan{margin:0 0 36px;padding-inline-start:16px;border-inline-start:5px solid var(--yellow);font-size:clamp(16px,4.8vw,30px);line-height:1.7;font-weight:600;white-space:nowrap;max-width:100%}
+.prose{font-size:19px;line-height:2.1;max-width:680px;margin:0}
+.btn{display:inline-block;background:var(--yellow);color:var(--black);font-weight:700;text-decoration:none;padding:12px 28px;border-radius:6px}
+.btn:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:30px;margin:0 0 12px;font-weight:800}
+h2::after{content:"";display:block;width:40px;height:4px;background:var(--yellow);margin-top:10px}
+.lead{color:var(--mute);max-width:560px;margin:16px 0 0}
+#points .lead,#plan .lead,#rules .lead,#how .lead{margin-bottom:40px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.about h3,.row h3,.step h3{margin:0 0 4px;font-size:19px}
+.about p,.row p,.step p{margin:0;color:var(--mute);font-size:16px}
+@media(max-width:700px){.about{grid-template-columns:1fr;gap:24px}}
+.row{display:grid;grid-template-columns:200px 1fr;gap:12px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+.dark{background:var(--black);color:#fff;border-top:0}
+.dark .lead,.dark .step p{color:#bbb}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.step b{display:block;font-size:34px;color:var(--yellow);font-weight:800;line-height:1.2;margin-bottom:6px}
+@media(max-width:700px){.steps{grid-template-columns:1fr 1fr;gap:28px}}
+.pt{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-top:1px solid var(--line)}
+.pt:last-child{border-bottom:1px solid var(--line)}
+.pt b{font-size:24px}
+.pt span{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.tabs{display:flex;gap:12px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;padding:12px 28px;border:2px solid var(--black);background:#fff;color:var(--black);border-radius:6px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow)}
+.tab:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.panel{margin-top:28px;border:1px solid var(--line);border-radius:10px;padding:8px 24px}
+.panel[hidden]{display:none}
+.panel .pt:first-child{border-top:0}
+.panel .pt:last-child{border-bottom:0}
+.note{color:var(--mute);font-size:15px;margin:0 0 16px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{border:1px solid var(--line);border-radius:10px;padding:24px}
+.box h3{margin:0 0 6px;font-size:20px;padding-inline-start:12px;border-inline-start:4px solid var(--yellow)}
+.box p{margin:0;color:var(--mute);font-size:16px}
+body.lock,html.lock{overflow:hidden}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(17,17,17,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overscroll-behavior:contain}
+.overlay[hidden],.overlay [hidden]{display:none}
+.overlay:not([hidden]){animation:fade .2s ease}
+.modal{position:relative;background:#fff;border-radius:16px;width:100%;max-width:460px;max-height:80vh;overflow:auto;padding:32px 24px 20px;overscroll-behavior:contain;animation:rise .25s ease}
+.modal h3{margin:0 0 4px;font-size:22px}
+.close{position:absolute;top:10px;inset-inline-start:10px;width:40px;height:40px;border:0;border-radius:50%;background:#f1f1f1;font-size:16px;cursor:pointer}
+.close:focus-visible{outline:3px solid var(--black)}
+.big{font-size:48px;line-height:1;margin-bottom:8px;display:inline-block;animation:pop .5s ease}
+.em{display:inline-block;margin-inline-end:8px}
+.tab:active .em{animation:pop .4s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.overlay,.modal,.big,.em{animation:none!important}}
+.example{margin-top:40px;border-inline-start:4px solid var(--yellow);padding:4px 24px}
+.example h3{margin:0 0 4px;font-size:21px}
+.example p{color:var(--mute);margin:0 0 12px}
+.example .pt:last-of-type{border-bottom:1px solid var(--line)}
+.example .total{background:#fff8dc;padding-inline:12px}
+.example .total b{color:var(--black)}
+.example .pt+p{margin-top:16px}
+.wa{display:inline-flex;align-items:center;gap:14px;padding:14px 28px}
+.wa-t{display:flex;flex-direction:column;line-height:1.5;text-align:start}
+.wa-t b{font-size:18px}
+.wa-t span{font-size:15px;font-weight:500}
+.reg{max-width:520px;display:flex;flex-direction:column;gap:8px}
+.reg label{font-weight:700;margin-top:8px}
+.reg input,.reg textarea{font:inherit;padding:12px 14px;border:1px solid #bbb;border-radius:8px;background:#fff;color:var(--black);width:100%}
+.reg input:focus,.reg textarea:focus{outline:3px solid var(--yellow);border-color:var(--black)}
+.reg textarea{resize:vertical}
+.err{color:#b00020;margin:0;font-size:15px}
+.reg-note{margin:20px 0 0;padding-inline-start:14px;border-inline-start:4px solid var(--yellow);color:var(--mute);font-size:15px}
+.reg .wa{align-self:flex-start;margin-top:12px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.bot{position:fixed;left:0;top:0;width:64px;height:64px;z-index:8;direction:ltr;will-change:transform;transition:transform 1.2s cubic-bezier(.45,.05,.25,1)}
+.bot.follow{transition:transform .1s linear}
+.bubble{direction:rtl;text-align:right;position:absolute;bottom:calc(100% + 14px);left:0;background:var(--black);color:#fff;border-radius:14px;padding:14px 16px 12px;width:max-content;max-width:min(280px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px;line-height:1.7;animation:rise .25s ease}
+.bubble[hidden]{display:none}
+.bubble p{margin:0 0 4px;padding-left:20px}
+.bx{position:absolute;top:6px;left:8px;border:0;background:none;color:#bbb;font-size:15px;cursor:pointer;padding:4px}
+.bgo{margin-top:8px;border:0;background:var(--yellow);color:var(--black);font:inherit;font-weight:700;font-size:14px;padding:6px 14px;border-radius:6px;cursor:pointer}
+.bgo[hidden]{display:none}
+.bx:focus-visible,.bgo:focus-visible,.orb:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.orb{position:absolute;left:0;top:0;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;transition:transform .6s ease}
+.body{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d6ecff 0,#5aa2ff 34%,#1f5fe0 68%,#0a2a7a 100%);box-shadow:0 10px 18px rgba(10,42,122,.35),inset -6px -8px 12px rgba(0,0,0,.28);animation:wave 5s ease-in-out infinite;transition:border-radius .6s ease}
+.visor{display:flex;gap:9px;align-items:center;justify-content:center;width:42px;height:22px;background:#08183d;border-radius:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.eye{width:7px;height:9px;border-radius:50%;background:#7fe3ff;box-shadow:0 0 6px #7fe3ff;transition:transform .4s ease;animation:blink 4.5s infinite}
+.ant{position:absolute;top:-12px;left:50%;width:3px;height:12px;margin-left:-1.5px;background:#2f7bff}
+.ant::before{content:"";position:absolute;top:-6px;left:-3px;width:9px;height:9px;border-radius:50%;background:#7fe3ff;box-shadow:0 0 8px #7fe3ff}
+.ring{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;transform:rotateX(74deg) rotateZ(-12deg);pointer-events:none}
+.ring i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(120,185,255,.5);animation:spin 8s linear infinite}
+.ring s{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#bfe0ff;box-shadow:0 0 6px #7fc0ff}
+.orb.sq{transform:perspective(220px) rotateY(24deg) rotateX(8deg)}
+.orb.sq .body{animation:none;border-radius:22px}
+.orb.blob{transform:perspective(220px) rotateY(-20deg) rotateX(-8deg)}
+.orb.blob .body{animation:none;border-radius:62% 38% 55% 45%/48% 58% 42% 52%}
+.orb.down{transform:perspective(220px) rotateX(20deg) scale(1.06,.9)}
+.orb.up{transform:perspective(220px) rotateX(-20deg) scale(.94,1.1)}
+.orb.down .body,.orb.up .body{animation:none}
+.orb.down .body{border-radius:42% 42% 50% 50%/55% 55% 45% 45%}
+.orb.up .body{border-radius:50% 50% 42% 42%/45% 45% 55% 55%}
+.orb.down .eye{transform:translateY(2px)}
+.orb.up .eye{transform:translateY(-2px)}
+.orb.talk{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wave{0%,100%{border-radius:50% 50% 48% 52%/52% 48% 52% 48%}33%{border-radius:44% 56% 52% 48%/50% 56% 44% 50%}66%{border-radius:54% 46% 44% 56%/46% 50% 50% 54%}}
+@media(prefers-reduced-motion:reduce){.bot,.orb,.body,.eye,.ring i,.arm,.jet,.bubble{animation:none!important;transition:none!important}}
+.rk-head{position:relative;overflow:hidden;background:var(--black);color:#fff;margin:-32px -24px 20px;padding:30px 24px 22px;border-radius:16px 16px 0 0}
+.rk-head::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;left:-40px;top:-70px;background:radial-gradient(circle,rgba(245,196,0,.55),transparent 70%)}
+.rk-head::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.05) 14px 15px)}
+.rk-head>*{position:relative;z-index:1}
+.rk-head h3{color:#fff;margin:0;font-size:22px}
+.rk-head .big{font-size:40px}
+.rk{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.rk .medal{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--black);color:#fff;font-weight:700;font-size:17px}
+.rk.r1{border-color:#f5c400;background:linear-gradient(135deg,#fff6cc,#fff)}
+.rk.r2{border-color:#c9ced6;background:linear-gradient(135deg,#f1f3f6,#fff)}
+.rk.r3{border-color:#e2b48c;background:linear-gradient(135deg,#fbeee2,#fff)}
+.rk.r1 .medal,.rk.r2 .medal,.rk.r3 .medal{background:none;font-size:30px}
+.rk-body{flex:1;min-width:0}
+.rk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rk-top b{font-size:17px}
+.rk-top em{font-style:normal;font-weight:800;font-size:20px}
+.rk-top em small{font-size:12px;font-weight:500;color:var(--mute);margin-inline-start:3px}
+.rk-bar{height:6px;border-radius:3px;background:#eee;margin-top:8px;overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(270deg,#f5c400,#ff9d00)}
+.jet{position:absolute;left:50%;top:56px;width:14px;height:0;margin-left:-7px;border-radius:0 0 50% 50%;background:linear-gradient(#ffe27a,#ff8a00 60%,transparent);opacity:0;transition:height .3s ease,opacity .3s ease;animation:flick .12s infinite alternate}
+.bot.fly .jet{height:28px;opacity:1}
+.bot.fly .orb{transform:rotate(var(--tilt,0deg)) scale(1.08)}
+.bot.fly .ring i{animation-duration:1.2s}
+.arm{position:absolute;left:48px;top:30px;width:6px;height:40px;margin-left:-3px;background:linear-gradient(#5aa2ff,#1f5fe0);border-radius:3px;transform-origin:50% 3px;transform:rotate(-120deg);opacity:0;transition:opacity .3s ease,transform .5s ease}
+.hm{position:absolute;left:50%;bottom:-10px;width:28px;height:13px;margin-left:-14px;background:var(--yellow);border-radius:3px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.3)}
+.bot.armed .arm{opacity:1;transform:rotate(-80deg)}
+.bot.hit .arm{animation:slam .9s ease-in-out 3}
+.tab.press,.btn.press{transform:scale(.93);box-shadow:0 0 0 6px rgba(245,196,0,.45)}
+.tab,.btn{transition:transform .12s ease,box-shadow .12s ease}
+@keyframes slam{0%,40%,100%{transform:rotate(-80deg)}60%{transform:rotate(0deg)}75%{transform:rotate(-18deg)}88%{transform:rotate(0deg)}}
+@keyframes flick{to{transform:scaleX(.75)}}
+footer{border-top:1px solid #333;background:var(--black);color:#bbb;text-align:center;padding:36px 24px calc(36px + env(safe-area-inset-bottom,0px));font-size:15px}
+footer b{color:#fff;font-size:18px;display:block}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<svg class="logo" viewBox="0 0 200 200" role="img" aria-label="شعار مدرستي تتنافس">
+<defs><path id="top" d="M 29,100 A 71,71 0 0 1 171,100"/><path id="bot" d="M 16,100 A 84,84 0 0 0 184,100"/></defs>
+<circle cx="100" cy="100" r="97" fill="#111"/>
+<circle cx="100" cy="100" r="58" fill="#fff"/>
+<circle cx="100" cy="100" r="62" fill="none" stroke="#f5c400" stroke-width="2.5"/>
+<text font-family="Noto Sans Arabic,Segoe UI,Tahoma,sans-serif" font-weight="800" font-size="20" fill="#fff" text-anchor="middle"><textPath href="#top" startOffset="50%">مدرستي تتنافس</textPath></text>
+<text font-family="Noto Sans Arabic,Segoe UI,Tahoma,sans-serif" font-weight="500" font-size="12.5" fill="#fff" text-anchor="middle"><textPath href="#bot" startOffset="50%">بالعِلم نتنافس</textPath></text>
+<path d="M100 134 C88 125 72 123 59 127 L59 82 C72 78 88 80 100 89 Z" fill="#f5c400"/>
+<path d="M100 134 C112 125 128 123 141 127 L141 82 C128 78 112 80 100 89 Z" fill="#111"/>
+<path d="M100 89 L100 134" stroke="#fff" stroke-width="2.5"/>
+<path d="M68 96 C76 94 84 95 91 99 M68 105 C76 103 84 104 91 108 M132 96 C124 94 116 95 109 99 M132 105 C124 103 116 104 109 108" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+<span class="brand">مدرستي تتنافس</span>
+<nav><a href="#about">نبذة</a><a href="#fields">المجالات</a><a href="#points">النقاط</a><a href="#register">التسجيل</a><a href="#how">آلية العمل</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+<h1><span class="m1">مدرستي</span> <span class="tbox">تتنافس</span></h1>
+<p class="slogan">بالعِلم نتنافس، وبالمعرفة نرتقي.</p>
+<a class="btn" href="#about">تعرّف على الموقع</a>
+</div>
+
+<section id="about"><div class="wrap">
+<h2>نبذة عن مدرستي تتنافس</h2>
+<p class="lead">هذا الموقع يعرّف بمشروع «مدرستي تتنافس»، وهو مسابقات بين المدارس لاكتشاف مواهب الطلاب. ستجد فيه مجالات التنافس، وآلية العمل، ونظام النقاط، وترتيب المدارس المشاركة.</p>
+
+</div></section>
+
+<section id="schools"><div class="wrap">
+<div class="tabs">
+<button class="tab" type="button" data-panel="p-schools" aria-pressed="false"><span class="em">🏫</span>المدارس المشاركة</button>
+<button class="tab" type="button" data-panel="p-rank" aria-pressed="false"><span class="em">🏆</span>ترتيب المدارس</button>
+</div>
+<div class="overlay" id="overlay" hidden>
+<div class="modal" role="dialog" aria-modal="true">
+<button class="close" type="button" aria-label="إغلاق">✕</button>
+<div id="p-schools" hidden>
+<div class="big">🏫</div><h3>المدارس المشاركة</h3>
+<div class="pt"><span>مجمع سبأ روكب للبنين</span><span>مدرسة الانطلاق</span></div>
+<div class="pt"><span>مدرسة النور</span></div>
+<div class="pt"><span>مدرسة الأمل</span></div>
+<div class="pt"><span>مدرسة المستقبل</span></div>
+<div class="pt"><span>مدرسة الإبداع</span></div>
+</div>
+<div id="p-rank" hidden>
+<div class="rk-head"><div class="big">🏆</div><h3>ترتيب المدارس</h3></div>
+<div class="rk r1"><span class="medal">🥇</span><div class="rk-body"><div class="rk-top"><b>مدرسة النور</b><em>240<small>نقطة</small></em></div><div class="rk-bar"><i style="width:100%"></i></div></div></div>
+<div class="rk r2"><span class="medal">🥈</span><div class="rk-body"><div class="rk-top"><b>مدرسة الأمل</b><em>190<small>نقطة</small></em></div><div class="rk-bar"><i style="width:79%"></i></div></div></div>
+<div class="rk r3"><span class="medal">🥉</span><div class="rk-body"><div class="rk-top"><b>مجمع سبأ روكب للبنين</b><em>170<small>نقطة</small></em></div><div class="rk-bar"><i style="width:71%"></i></div></div></div>
+<div class="rk "><span class="medal">4</span><div class="rk-body"><div class="rk-top"><b>مدرسة المستقبل</b><em>150<small>نقطة</small></em></div><div class="rk-bar"><i style="width:63%"></i></div></div></div>
+<div class="rk "><span class="medal">5</span><div class="rk-body"><div class="rk-top"><b>مدرسة الإبداع</b><em>90<small>نقطة</small></em></div><div class="rk-bar"><i style="width:38%"></i></div></div></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="fields"><div class="wrap">
+<h2>مواضيع التنافس</h2>
+<p class="prose">تتنافس المدارس في الرياضة، وفي المواد العلمية مثل الرياضيات. وتتنافس أيضاً في المبادرات، فتتقدّم المدرسة التي تنفّذ مبادرات أكثر وأفضل، وفي المشاريع التي يقدّمها طلابها. وتُجمع نتائج كل ذلك في ترتيب واحد للمدارس.</p>
+</div></section>
+
+<section id="points"><div class="wrap">
+<h2>نظام النقاط</h2>
+<p class="lead">كل مسابقة أو نشاط يمنح المدرسة نقاطاً حسب إنجازها، ثم تُجمع نقاط كل مدرسة في ترتيب واحد. النقاط نفسها لكل المدارس وكل المجالات، وتُعلن معايير التقييم قبل كل مسابقة.</p>
+<div class="pt"><span>المركز الأول</span><b>100</b></div>
+<div class="pt"><span>المركز الثاني</span><b>70</b></div>
+<div class="pt"><span>المركز الثالث</span><b>50</b></div>
+<div class="pt"><span>مبادرة مدرسية متميزة</span><b>50</b></div>
+<div class="pt"><span>مشاركة مكتملة</span><b>20</b></div>
+</div></section>
+
+<section id="register"><div class="wrap">
+<h2>تسجيل المدارس</h2>
+<p class="lead">اكتب اسم مدرستك ونبذة قصيرة عنها، ثم اضغط إرسال ليفتح واتساب برسالة جاهزة.</p>
+<div class="reg">
+<label for="sn">اسم المدرسة</label>
+<input id="sn" type="text" autocomplete="off">
+<label for="sd">تعريف بالمدرسة</label>
+<textarea id="sd" rows="4"></textarea>
+<p class="err" id="err" hidden>اكتب اسم المدرسة أولاً.</p>
+<button class="btn wa" id="send" type="button"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.800 2.700 6.500 6.500 6.500l1.500-1.800-2.400-1.400-1 1c-1-.5-1.900-1.400-2.400-2.400l1-1L10.800 7z" fill="currentColor" stroke="none"/></svg><span>إرسال</span></button>
+<p class="reg-note">ملاحظة: لا يتم تسجيل مدرستك إلا بتواصل مدير المدرسة معنا.</p>
+</div>
+</div></section>
+
+<section id="how" class="dark"><div class="wrap">
+<h2>آلية العمل</h2>
+<p class="lead">أربع خطوات من التسجيل إلى التكريم.</p>
+<div class="steps">
+<div class="step"><b>1</b><h3>التسجيل</h3><p>تسجيل المدارس بعد الموافقات.</p></div>
+<div class="step"><b>2</b><h3>المنافسات</h3><p>إعلان الجدول وتنفيذ المسابقات.</p></div>
+<div class="step"><b>3</b><h3>التقييم</h3><p>لجنة مختصة ومعايير معلنة.</p></div>
+<div class="step"><b>4</b><h3>التكريم</h3><p>نشر النتائج وتكريم المتميزين.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer><b>مدرستي تتنافس</b>تأسيس: محمد بارشيد ومحمد سرور بامزعب</footer>
+<div class="bot" id="bot" aria-live="polite">
+<div class="bubble" id="bubble" hidden>
+<button class="bx" type="button" id="bx" aria-label="إخفاء">✕</button>
+<p id="bmsg"></p>
+<button class="bgo" type="button" id="bgo" hidden></button>
+</div>
+<button class="orb" id="orb" type="button" aria-label="مساعد الموقع"><span class="jet"></span><span class="ring"><i><s style="left:100%;top:50%"></s><s style="left:75%;top:93%"></s><s style="left:25%;top:93%"></s><s style="left:0%;top:50%"></s><s style="left:25%;top:7%"></s><s style="left:75%;top:7%"></s></i></span><span class="ant"></span><span class="body"><span class="visor"><span class="eye"></span><span class="eye"></span></span></span><span class="arm"><span class="hm"></span></span></button>
+</div>
+<script>
+(function(){
+var ov=document.getElementById('overlay'),last=null;
+function closeIt(){ov.hidden=true;document.documentElement.classList.remove('lock');document.body.classList.remove('lock');if(last)last.focus();}
+document.querySelectorAll('.tab').forEach(function(b){
+ b.addEventListener('click',function(){
+  last=b;
+  ['p-schools','p-rank'].forEach(function(id){document.getElementById(id).hidden=(id!==b.dataset.panel);});
+  ov.hidden=false;
+  document.documentElement.classList.add('lock');document.body.classList.add('lock');
+  ov.querySelector('.close').focus();
+ });
+});
+ov.querySelector('.close').addEventListener('click',closeIt);
+ov.addEventListener('click',function(e){if(e.target===ov)closeIt();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)closeIt();});
+})();
+</script>
+<script>
+document.getElementById('send').addEventListener('click',function(){
+ var n=document.getElementById('sn').value.trim(),d=document.getElementById('sd').value.trim(),e=document.getElementById('err');
+ if(!n){e.hidden=false;document.getElementById('sn').focus();return;}
+ e.hidden=true;
+ var m='السلام عليكم، أرغب في تسجيل مدرستي في مدرستي تتنافس.\nاسم المدرسة: '+n+(d?'\nتعريف بالمدرسة: '+d:'');
+ var u='https://wa.me/967777289691?text='+encodeURIComponent(m);
+ if(!window.open(u,'_blank')){location.href=u;}
+});
+</script>
+<script>
+(function(){
+var bot=document.getElementById('bot'),orb=document.getElementById('orb'),bub=document.getElementById('bubble'),msg=document.getElementById('bmsg'),go=document.getElementById('bgo'),ov=document.getElementById('overlay');
+var S=[
+{id:'about',t:'نبذة',m:'هنا تعرف ما هي المبادرة وماذا يقدّم الموقع.'},
+{id:'schools',t:'المدارس',m:'اضغط على «المدارس المشاركة» أو «ترتيب المدارس» وشوف من يتصدر.'},
+{id:'fields',t:'مواضيع التنافس',m:'المدارس تتنافس في الرياضة والمواد العلمية والمبادرات والمشاريع.'},
+{id:'points',t:'نظام النقاط',m:'المركز الأول 100 نقطة، والثاني 70، والثالث 50.'},
+{id:'register',t:'تسجيل المدارس',m:'تبغى تسجل مدرستك؟ اكتب اسمها وأرسل عبر واتساب.'},
+{id:'how',t:'آلية العمل',m:'أربع خطوات من التسجيل إلى التكريم.'}
+];
+var T=[
+{sel:'.hero .btn',msg:'اضغط هنا وأعرّفك على الموقع',next:null},
+{sel:'.tab[data-panel="p-schools"]',msg:'اضغط هنا وشوف المدارس المشاركة',next:2},
+{sel:'.tab[data-panel="p-rank"]',msg:'وهنا تشوف ترتيب المدارس',next:null}
+];
+var shapes=['','sq','blob'],si=0,hideT,flyT,lastShow=0,lastId=null,lastY=window.scrollY,dir=0,st,raf=0;
+var bx=0,by=0,parked=null,arrived=false,tm=[],visited={};
+function later(f,ms){tm.push(setTimeout(f,ms));}
+function clearAll(){tm.forEach(clearTimeout);tm=[];}
+function shape(){si=(si+1)%shapes.length;orb.classList.remove('sq','blob');if(shapes[si])orb.classList.add(shapes[si]);}
+function clampBubble(){var w=bub.offsetWidth||260,l=0;if(bx+w>window.innerWidth-12)l=window.innerWidth-12-w-bx;if(bx+l<12)l=12-bx;bub.style.left=l+'px';}
+function hide(){clearTimeout(hideT);bub.hidden=true;orb.classList.remove('talk');}
+function say(text,target,label){
+ clearTimeout(hideT);msg.textContent=text;
+ if(target){go.hidden=false;go.textContent=label;go.onclick=function(){document.getElementById(target).scrollIntoView({behavior:'smooth'});hide();};}
+ else{go.hidden=true;go.onclick=null;}
+ bub.hidden=false;clampBubble();orb.classList.add('talk');shape();lastShow=Date.now();hideT=setTimeout(hide,8000);
+}
+function homeXY(){return {x:30,y:window.innerHeight-82};}
+function move(x,y,fly){
+ if(fly){bot.style.setProperty('--tilt',Math.max(-28,Math.min(28,(x-bx)/12))+'deg');bot.classList.add('fly');clearTimeout(flyT);flyT=setTimeout(function(){bot.classList.remove('fly');},1250);}
+ bx=x;by=y;bot.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';clampBubble();
+}
+function eligible(el){var r=el.getBoundingClientRect();return r.top>=250&&r.bottom<=window.innerHeight-60&&r.left>=0&&r.right<=window.innerWidth;}
+function goHome(fly){
+ clearAll();parked=null;arrived=false;bot.classList.remove('armed','hit','follow');
+ var h=homeXY();move(h.x,h.y,fly!==false);
+}
+function goTo(i){
+ var el=document.querySelector(T[i].sel);if(!el)return;
+ clearAll();parked=i;arrived=false;visited[i]=Date.now();
+ bot.classList.remove('armed','hit','follow');hide();
+ var r=el.getBoundingClientRect();move(r.left+r.width/2-48,r.top-80,true);
+ later(function(){
+  if(!eligible(el)){goHome();return;}
+  arrived=true;bot.classList.add('armed','follow');
+  var r2=el.getBoundingClientRect();move(r2.left+r2.width/2-48,r2.top-80,false);
+  say(T[i].msg);
+  later(function(){bot.classList.add('hit');},350);
+  [890,1790,2690].forEach(function(ms){later(function(){el.classList.add('press');setTimeout(function(){el.classList.remove('press');},260);},ms);});
+  later(function(){bot.classList.remove('hit');},3100);
+  later(function(){
+   var n=T[i].next;
+   if(n!==null){var e2=document.querySelector(T[n].sel);if(e2&&eligible(e2)){goTo(n);return;}}
+   goHome();
+  },5400);
+ },1300);
+}
+function follow(){
+ raf=0;if(parked===null||!arrived)return;
+ var el=document.querySelector(T[parked].sel);
+ if(!el||!eligible(el)){goHome();return;}
+ var r=el.getBoundingClientRect();move(r.left+r.width/2-48,r.top-80,false);
+}
+function pickTarget(){
+ var best=-1,bd=1e9;
+ for(var i=0;i<T.length;i++){
+  var el=document.querySelector(T[i].sel);if(!el||!eligible(el))continue;
+  if(visited[i]&&Date.now()-visited[i]<25000)continue;
+  var r=el.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-window.innerHeight/2);
+  if(d<bd){bd=d;best=i;}
+ }
+ return best;
+}
+function cur(){var i=0;for(var k=0;k<S.length;k++){var el=document.getElementById(S[k].id);if(el&&el.getBoundingClientRect().top<window.innerHeight*0.4)i=k;}return i;}
+function settle(){
+ var d=dir;dir=0;orb.classList.remove('down','up');
+ if(!ov.hidden)return;
+ if(parked===null){var t=pickTarget();if(t>=0&&Date.now()-lastShow>1500){goTo(t);return;}}
+ if(parked!==null||!d||Date.now()-lastShow<9000)return;
+ var i=cur(),j=d>0?i-1:i+1;
+ if(j<0||j>=S.length||S[j].id===lastId)return;
+ lastId=S[j].id;
+ say(d>0?('فاتك شي في «'+S[j].t+'»؟ '+S[j].m):('تبغى تعرف عن «'+S[j].t+'»؟ '+S[j].m),S[j].id,d>0?'ارجع إليها':'انتقل إليها');
+}
+window.addEventListener('scroll',function(){
+ var y=window.scrollY;
+ if(Math.abs(y-lastY)>4){dir=y>lastY?1:-1;if(parked===null){orb.classList.toggle('down',dir>0);orb.classList.toggle('up',dir<0);}}
+ lastY=y;
+ if(parked!==null&&!raf)raf=requestAnimationFrame(follow);
+ clearTimeout(st);st=setTimeout(settle,900);
+},{passive:true});
+window.addEventListener('resize',function(){if(parked===null){var h=homeXY();move(h.x,h.y,false);}});
+orb.addEventListener('click',function(){
+ if(!bub.hidden){hide();return;}
+ var i=cur(),n=Math.min(i+1,S.length-1);
+ say(S[i].m,i<S.length-1?S[n].id:null,'التالي: '+S[n].t);
+});
+document.getElementById('bx').addEventListener('click',hide);
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){hide();goHome(false);});});
+document.querySelector('.hero .btn').addEventListener('click',function(){
+ goHome(true);
+ setTimeout(function(){say('هذا الموقع يعرّف بمبادرة «مدرستي تتنافس»: مسابقات بين المدارس. تجوّل فيه وأنا أرشدك.','schools','المدارس المشاركة');},600);
+});
+var h0=homeXY();bot.style.transition='none';move(h0.x,h0.y,false);void bot.offsetWidth;bot.style.transition='';
+setTimeout(function(){if(ov.hidden&&parked===null)say('أهلاً بك! 👋');},2500);
+setTimeout(function(){if(ov.hidden&&parked===null)say('أنا مساعدك في الموقع، أمشي معك وأعرّفك عليه.');},5200);
+})();
+</script>
+</body>
+</html>
