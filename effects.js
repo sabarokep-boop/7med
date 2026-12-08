@@ -56,7 +56,14 @@
       node.classList.add('reveal');
       fresh.push(node);
     });
+    var viewportH = window.innerHeight || doc.documentElement.clientHeight;
     fresh.forEach(function (node, i) {
+      // عناصر داخل الشاشة أو أعلاها تظهر فورًا (بدون وميض) بعد التحديث
+      var rect = node.getBoundingClientRect();
+      if (rect.top < viewportH * 0.98 || rect.bottom < 0) {
+        node.classList.add('in');
+        return;
+      }
       node.style.setProperty('--reveal-delay', Math.min(i, 6) * 55 + 'ms');
       io.observe(node);
     });
@@ -190,6 +197,11 @@
 
   function refresh() {
     prepareReveal();
+    // أي عنصر ظاهر في الشاشة الآن يظهر فورًا (مثلًا بعد استعادة موضع التمرير عند التحديث)
+    var viewportH = window.innerHeight || doc.documentElement.clientHeight;
+    Array.prototype.forEach.call(doc.querySelectorAll('.reveal:not(.in)'), function (node) {
+      if (node.getBoundingClientRect().top < viewportH) node.classList.add('in');
+    });
   }
 
   if ('MutationObserver' in window) {
@@ -229,4 +241,7 @@
   } else {
     init();
   }
+  window.addEventListener('load', function () {
+    window.requestAnimationFrame(refresh);
+  });
 })();
