@@ -1,42 +1,53 @@
 /* =============================================================
-   مدرستي تتنافس — الوضع الليلي (الأسود) + روبوت «رفيق»
+   مدرستي تتنافس — الوضع الليلي «لَيْل بحري»
    -------------------------------------------------------------
+   لوحة ألوان متناسقة: أزرق بترولي عميق + فيروزي + ذهبي شامبانيا.
    الوضع الليلي هو الافتراضي. لإرجاع الألوان الفاتحة يُضاف
    data-theme="light" على وسم <html> (يفعلها زر التبديل).
    ============================================================= */
 
-/* ------------------- 1) الألوان الافتراضية: ليلية ------------------- */
+/* ------------------- 1) ألوان الوضع الليلي ------------------- */
 :root {
-  --ink: #04060c;
-  --ink-2: #0a0f1c;
-  --ink-3: #121a30;
+  /* أسطح وخلفيات */
+  --ink: #051219;
+  --ink-2: #081f29;
+  --ink-3: #0c2b36;
 
-  --navy: #eef2ff;
-  --navy-dark: #04060c;
+  --bg: #071820;
+  --surface: #0c2530;
+  --text: #e9f5f4;
+  --muted: #93aeb5;
+  --border: #13323c;
+  --border-strong: #1d4551;
 
-  --violet-soft: #1b1233;
-  --cyan-soft: #04222b;
-  --teal-light: #062430;
-  --gold-soft: #2a1f06;
+  /* الهوية داخل الوضع الليلي */
+  --navy: #eef7f6;
+  --navy-dark: #051219;
+  --violet: #2fc7b3;          /* اللون الأساسي للتفاعل */
+  --violet-deep: #2c8fb0;
+  --violet-soft: #0d2f34;
+  --cyan: #4fd8c6;
+  --cyan-soft: #0a2f36;
+  --teal-light: #0b3138;
+  --gold: #e3bb7d;
+  --gold-bright: #f0d6a3;
+  --gold-soft: #2b2213;
 
-  --bg: #04060d;
-  --surface: #0b1120;
-  --text: #e9eefb;
-  --muted: #94a2c1;
-  --border: #1a2338;
-  --border-strong: #26314d;
+  --success: #46d6a8;
+  --success-bg: rgba(70, 214, 168, 0.14);
+  --warn: #e8c07a;
+  --warn-bg: rgba(232, 192, 122, 0.14);
 
-  --success: #34d399;
-  --success-bg: rgba(52, 211, 153, 0.14);
-  --warn: #fbbf24;
-  --warn-bg: rgba(251, 191, 36, 0.14);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 26px 55px -26px rgba(0, 0, 0, 0.9);
+  --shadow-glow: 0 26px 60px -24px rgba(47, 199, 179, 0.55);
 
-  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.55);
-  --shadow-md: 0 26px 55px -26px rgba(0, 0, 0, 0.95);
-  --shadow-glow: 0 26px 60px -22px rgba(124, 58, 237, 0.7);
+  --grad-brand: linear-gradient(135deg, #1fa892 0%, #2b86a8 58%, #3ec9be 100%);
+  --grad-gold: linear-gradient(135deg, #d9ac63 0%, #f0d6a3 60%, #fbeed0 100%);
+  --grad-ink: linear-gradient(135deg, #05161d 0%, #0a2a35 60%, #0d3b40 100%);
+  --glow-rgb: 47, 199, 179;
 
-  --grad-ink: linear-gradient(135deg, #04070f 0%, #101a34 60%, #04252f 100%);
-
+  scrollbar-color: #1d4551 transparent;
   color-scheme: dark;
 }
 
@@ -44,10 +55,14 @@
 html[data-theme="light"] {
   --navy: #101c3d;
   --navy-dark: #070b18;
-
+  --violet: #7c3aed;
+  --violet-deep: #4f46e5;
   --violet-soft: #f0e9ff;
+  --cyan: #06b6d4;
   --cyan-soft: #e3fbff;
   --teal-light: #e0f7fa;
+  --gold: #f59e0b;
+  --gold-bright: #fbbf24;
   --gold-soft: #fff5db;
 
   --bg: #f4f6fd;
@@ -66,68 +81,178 @@ html[data-theme="light"] {
   --shadow-md: 0 20px 45px -22px rgba(23, 16, 63, 0.45);
   --shadow-glow: 0 24px 55px -20px rgba(124, 58, 237, 0.5);
 
+  --grad-brand: linear-gradient(135deg, #7c3aed 0%, #4f46e5 45%, #06b6d4 100%);
+  --grad-gold: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fde68a 100%);
   --grad-ink: linear-gradient(135deg, #0c1430 0%, #1b2a5c 60%, #0e4b6b 100%);
+  --glow-rgb: 124, 58, 237;
 
   color-scheme: light;
 }
 
-/* ---------------------- 2) الخلفية السوداء العامة ---------------------- */
+/* ---------------------- 2) الخلفية العامة ---------------------- */
 html:not([data-theme="light"]) body {
-  background-color: #04060d;
+  background-color: var(--bg);
   background-image:
-    radial-gradient(1000px 520px at 100% -8%, rgba(124, 58, 237, 0.22), transparent 62%),
-    radial-gradient(900px 480px at -8% 18%, rgba(6, 182, 212, 0.15), transparent 62%),
-    radial-gradient(760px 420px at 50% 108%, rgba(245, 158, 11, 0.1), transparent 64%);
+    radial-gradient(1100px 560px at 100% -10%, rgba(47, 199, 179, 0.16), transparent 62%),
+    radial-gradient(950px 520px at -10% 20%, rgba(44, 143, 176, 0.15), transparent 62%),
+    radial-gradient(820px 460px at 50% 110%, rgba(227, 187, 125, 0.08), transparent 66%);
+  background-attachment: fixed;
+}
+
+/* هالات ضوئية تتنفّس ببطء خلف المحتوى */
+html:not([data-theme="light"]) body::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgba(47, 199, 179, 0.18), transparent 70%) 18% 22% / 52% 52% no-repeat,
+    radial-gradient(closest-side, rgba(227, 187, 125, 0.12), transparent 70%) 82% 72% / 46% 46% no-repeat,
+    radial-gradient(closest-side, rgba(44, 143, 176, 0.16), transparent 70%) 62% 12% / 44% 44% no-repeat;
+  filter: blur(30px);
+  animation: auroraDrift 34s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+  50% { transform: translate3d(-3%, 2.5%, 0) scale(1.06); opacity: 1; }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.02); opacity: 0.85; }
 }
 
 html:not([data-theme="light"]) ::selection {
-  background: rgba(124, 58, 237, 0.45);
+  background: rgba(47, 199, 179, 0.4);
   color: #ffffff;
 }
 
 html:not([data-theme="light"]) .scroll-progress {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(233, 245, 244, 0.08);
 }
 
 /* -------------------------------- الهيدر -------------------------------- */
 html:not([data-theme="light"]) header {
-  background: rgba(5, 8, 16, 0.74);
-  border-bottom-color: rgba(26, 35, 56, 0.95);
+  background: rgba(6, 21, 27, 0.76);
+  border-bottom-color: rgba(19, 50, 60, 0.95);
 }
 
 html:not([data-theme="light"]) header.scrolled {
-  background: rgba(5, 8, 16, 0.93);
+  background: rgba(6, 21, 27, 0.94);
   box-shadow: 0 16px 40px -28px rgba(0, 0, 0, 0.98);
 }
 
+html:not([data-theme="light"]) header::after {
+  background: linear-gradient(90deg, transparent, rgba(79, 216, 198, 0.7), rgba(227, 187, 125, 0.6), transparent);
+  background-size: 220% 100%;
+  animation: headerSheen 9s linear infinite;
+}
+
+@keyframes headerSheen {
+  0% { background-position: 0% 0; }
+  100% { background-position: 220% 0; }
+}
+
 html:not([data-theme="light"]) nav a {
-  color: #aab8d8;
+  color: #a7c2c8;
+}
+
+html:not([data-theme="light"]) nav a:hover {
+  color: #f0fbf9;
+  background: rgba(47, 199, 179, 0.12);
+}
+
+html:not([data-theme="light"]) nav a.active {
+  color: #05201d;
 }
 
 html:not([data-theme="light"]) .brand-title {
-  background: linear-gradient(120deg, #d8b4fe, #ffffff 45%, #a5f3fc);
+  background: linear-gradient(120deg, #8ff0e0, #ffffff 46%, #f4dcae);
   -webkit-background-clip: text;
   background-clip: text;
 }
 
+html:not([data-theme="light"]) .brand-slogan {
+  color: var(--gold);
+}
+
 /* ------------------------------- الأزرار ------------------------------- */
 html:not([data-theme="light"]) .btn-outline {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #e6ecff;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(120, 214, 200, 0.28);
+  color: #e9f5f4;
 }
 
 html:not([data-theme="light"]) .btn-outline:hover {
-  background: rgba(124, 58, 237, 0.2);
-  border-color: rgba(196, 181, 253, 0.6);
+  background: rgba(47, 199, 179, 0.16);
+  border-color: rgba(120, 214, 200, 0.65);
   color: #ffffff;
+}
+
+html:not([data-theme="light"]) .btn-secondary {
+  background: linear-gradient(135deg, #0d3a43, #123b52);
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.95);
+}
+
+/* -------------------------------- الهيرو -------------------------------- */
+html:not([data-theme="light"]) .hero {
+  background:
+    radial-gradient(1000px 560px at 88% -18%, rgba(47, 199, 179, 0.4) 0%, transparent 58%),
+    radial-gradient(820px 480px at 4% 116%, rgba(44, 143, 176, 0.45) 0%, transparent 60%),
+    radial-gradient(600px 340px at 55% 40%, rgba(227, 187, 125, 0.12) 0%, transparent 65%),
+    linear-gradient(140deg, #04161c 0%, #07252e 42%, #0a2f3a 72%, #0b3a3b 100%);
+}
+
+html:not([data-theme="light"]) .hero h1 span {
+  background: linear-gradient(100deg, #8ff0e0 0%, #c4f4ea 38%, #f4dcae 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html:not([data-theme="light"]) .hero-motto {
+  color: #9deade;
+  text-shadow: 0 2px 18px rgba(47, 199, 179, 0.45);
+}
+
+html:not([data-theme="light"]) .hero-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(79, 216, 198, 0.38);
+  color: #c9f4ec;
+}
+
+html:not([data-theme="light"]) .hero-orbs span:nth-child(1) {
+  background: radial-gradient(circle at 35% 35%, #2fc7b3, #17687a 65%, transparent 72%);
+}
+
+html:not([data-theme="light"]) .hero-orbs span:nth-child(2) {
+  background: radial-gradient(circle at 45% 45%, #3aa7c4, #0b4a5a 65%, transparent 72%);
+}
+
+html:not([data-theme="light"]) .hero-orbs span:nth-child(3) {
+  background: radial-gradient(circle at 45% 45%, #f0d6a3, #b98d4c 65%, transparent 72%);
 }
 
 /* ----------------------------- بطاقة الهيرو ----------------------------- */
 html:not([data-theme="light"]) .hero-card {
-  background: linear-gradient(160deg, rgba(16, 22, 42, 0.97), rgba(8, 12, 24, 0.97));
-  border-color: rgba(124, 58, 237, 0.3);
-  box-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.98), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background: linear-gradient(160deg, rgba(16, 46, 54, 0.97), rgba(8, 26, 33, 0.98));
+  border-color: rgba(120, 214, 200, 0.26);
+  box-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html:not([data-theme="light"]) .hero-card h3 {
+  color: #f1f8f7;
+}
+
+html:not([data-theme="light"]) .meta-box {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(120, 214, 200, 0.18);
+}
+
+html:not([data-theme="light"]) .meta-box:hover {
+  background: rgba(47, 199, 179, 0.14);
+  border-color: rgba(227, 187, 125, 0.5);
+}
+
+html:not([data-theme="light"]) .meta-box .label {
+  color: #9db9bf;
 }
 
 /* ------------------------------- الأقسام ------------------------------- */
@@ -135,104 +260,178 @@ html:not([data-theme="light"]) .section-title,
 html:not([data-theme="light"]) .card h3,
 html:not([data-theme="light"]) .panel-title,
 html:not([data-theme="light"]) .admin-item h4 {
-  color: #eef2ff;
+  color: #eef8f6;
+}
+
+html:not([data-theme="light"]) .section-title::after {
+  background: linear-gradient(90deg, #4fd8c6, #e3bb7d);
+  box-shadow: 0 4px 16px -6px rgba(79, 216, 198, 0.8);
 }
 
 html:not([data-theme="light"]) .section-tag {
-  background: rgba(124, 58, 237, 0.17);
-  border-color: rgba(124, 58, 237, 0.4);
-  color: #c9b6ff;
+  background: rgba(47, 199, 179, 0.14);
+  border-color: rgba(79, 216, 198, 0.38);
+  color: #9deade;
+}
+
+html:not([data-theme="light"]) .section-sub {
+  color: var(--muted);
 }
 
 html:not([data-theme="light"]) .badge-track {
-  background: rgba(6, 182, 212, 0.13);
-  border-color: rgba(6, 182, 212, 0.34);
-  color: #9fe9f7;
+  background: rgba(227, 187, 125, 0.14);
+  border-color: rgba(227, 187, 125, 0.38);
+  color: #f0d6a3;
 }
 
 html:not([data-theme="light"]) .chip {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #c6d2ec;
+  border-color: rgba(120, 214, 200, 0.18);
+  color: #c6dedd;
+}
+
+html:not([data-theme="light"]) .chip:hover {
+  color: #f0fbf9;
+  border-color: rgba(79, 216, 198, 0.55);
 }
 
 html:not([data-theme="light"]) .chip.active {
-  color: #ffffff;
+  color: #04201d;
+  border-color: transparent;
+  box-shadow: 0 12px 28px -14px rgba(47, 199, 179, 0.85);
+}
+
+/* ------------------------------- البطاقات ------------------------------- */
+html:not([data-theme="light"]) .card {
+  background: linear-gradient(165deg, rgba(13, 40, 48, 0.95), rgba(8, 25, 32, 0.97));
+  border-color: rgba(120, 214, 200, 0.1);
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.9);
+}
+
+html:not([data-theme="light"]) .card:hover {
+  border-color: rgba(79, 216, 198, 0.42);
+  box-shadow: 0 26px 54px -26px rgba(47, 199, 179, 0.45);
+}
+
+html:not([data-theme="light"]) .card p {
+  color: #a9c3c6;
+}
+
+html:not([data-theme="light"]) .card-footer {
+  border-top-color: rgba(120, 214, 200, 0.16);
+  color: #b9d4d3;
+}
+
+html:not([data-theme="light"]) .points-pill {
+  color: #2b1f06;
 }
 
 /* ------------------------------- اللوحات ------------------------------- */
 html:not([data-theme="light"]) .panel {
-  background: linear-gradient(165deg, rgba(14, 20, 36, 0.94), rgba(8, 12, 22, 0.95));
-  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(165deg, rgba(14, 41, 49, 0.96), rgba(8, 25, 32, 0.97));
+  border-color: rgba(120, 214, 200, 0.1);
 }
 
 html:not([data-theme="light"]) .panel:hover {
-  border-color: rgba(124, 58, 237, 0.42);
+  border-color: rgba(79, 216, 198, 0.38);
 }
 
 /* ------------------------------ الحقول ------------------------------ */
 html:not([data-theme="light"]) .form-control,
 html:not([data-theme="light"]) .search-input {
-  background: #080d1a;
-  color: #e9eefb;
-  border-color: #25304b;
+  background: #081f28;
+  color: #e9f5f4;
+  border-color: #1d4551;
 }
 
 html:not([data-theme="light"]) .form-control:focus,
 html:not([data-theme="light"]) .search-input:focus {
-  background: #0b1224;
+  background: #0a2731;
   border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(47, 199, 179, 0.16);
 }
 
 html:not([data-theme="light"]) .form-control option,
 html:not([data-theme="light"]) .search-input option {
-  background: #0b1120;
-  color: #e9eefb;
+  background: #0c2530;
+  color: #e9f5f4;
 }
 
 html:not([data-theme="light"]) .form-group label {
-  color: #bcc9e6;
+  color: #bcd6d6;
 }
 
 html:not([data-theme="light"]) .form-control::placeholder,
 html:not([data-theme="light"]) .search-input::placeholder {
-  color: #6f7f9f;
+  color: #71909a;
+}
+
+html:not([data-theme="light"]) select.form-control {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%234fd8c6' d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.9rem center;
+  background-size: 12px 8px;
 }
 
 /* ------------------------------- الجداول ------------------------------- */
 html:not([data-theme="light"]) th {
-  background: linear-gradient(180deg, #111830, #0c1224);
-  color: #c3d0ee;
+  background: linear-gradient(180deg, #10333d, #0b2731);
+  color: #cfe6e4;
 }
 
 html:not([data-theme="light"]) tbody tr:hover {
-  background: rgba(124, 58, 237, 0.13);
+  background: rgba(47, 199, 179, 0.1);
 }
 
 html:not([data-theme="light"]) .rank-badge {
-  background: #141c31;
-  color: #c3d0ee;
+  background: #12333c;
+  color: #d5e9e7;
+}
+
+html:not([data-theme="light"]) .rank-1 {
+  background: linear-gradient(135deg, #f7d98a, #e3bb7d);
+  color: #3a2a08;
+  box-shadow: 0 0 0 4px rgba(227, 187, 125, 0.24), 0 8px 18px -8px rgba(227, 187, 125, 0.9);
+}
+
+html:not([data-theme="light"]) .rank-2 {
+  background: linear-gradient(135deg, #d8e6e4, #a9c3c6);
+  color: #12333c;
+}
+
+html:not([data-theme="light"]) .rank-3 {
+  background: linear-gradient(135deg, #e6c9a2, #c79a6a);
+  color: #3a2a08;
 }
 
 html:not([data-theme="light"]) .pts-val {
-  color: #c8b6ff;
+  color: #8ff0e0;
 }
 
 html:not([data-theme="light"]) .points-list li {
-  background: linear-gradient(135deg, #0f1626, #0b1120);
-  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(135deg, #0e2b34, #0a222b);
+  border-color: rgba(120, 214, 200, 0.12);
+  color: #d9ebe9;
+}
+
+html:not([data-theme="light"]) .points-list li:hover {
+  border-color: rgba(79, 216, 198, 0.42);
 }
 
 /* ------------------------------ إدارة النتائج ------------------------------ */
 html:not([data-theme="light"]) .admin-box {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.17), rgba(6, 182, 212, 0.1));
-  border-color: rgba(124, 58, 237, 0.32);
-  color: #d5ddf4;
+  background: linear-gradient(135deg, rgba(47, 199, 179, 0.14), rgba(227, 187, 125, 0.08));
+  border-color: rgba(79, 216, 198, 0.32);
+  color: #d9ebe9;
 }
 
 html:not([data-theme="light"]) .admin-item {
-  background: #0a1020;
-  border-color: rgba(255, 255, 255, 0.07);
+  background: #0a2530;
+  border-color: rgba(120, 214, 200, 0.12);
+}
+
+html:not([data-theme="light"]) .admin-item .meta {
+  color: #9db9bf;
 }
 
 html:not([data-theme="light"]) .empty-state {
@@ -241,76 +440,102 @@ html:not([data-theme="light"]) .empty-state {
 }
 
 html:not([data-theme="light"]) .status-rejected {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(248, 113, 113, 0.45);
-  color: #fca5a5;
+  background: rgba(244, 114, 114, 0.14);
+  border-color: rgba(248, 150, 150, 0.45);
+  color: #f9b4b4;
 }
 
 html:not([data-theme="light"]) .status-pending {
-  color: #fbbf24;
+  color: #f0d6a3;
+  border-color: rgba(227, 187, 125, 0.45);
 }
 
 html:not([data-theme="light"]) .status-approved {
-  color: #5eead4;
+  color: #7ceec9;
+  border-color: rgba(70, 214, 168, 0.45);
+}
+
+html:not([data-theme="light"]) .toast {
+  background: rgba(8, 28, 34, 0.97);
+  border-color: rgba(79, 216, 198, 0.4);
+  color: #eafaf7;
 }
 
 /* ------------------------------- المساعد ------------------------------- */
 html:not([data-theme="light"]) .assistant-panel {
-  background: linear-gradient(170deg, #0b1120, #060a14);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 34px 70px -22px rgba(0, 0, 0, 0.96);
+  background: linear-gradient(170deg, #0c2a34, #071a21);
+  border-color: rgba(120, 214, 200, 0.14);
+  box-shadow: 0 34px 70px -22px rgba(0, 0, 0, 0.9);
+}
+
+html:not([data-theme="light"]) .asst-head {
+  background:
+    radial-gradient(320px 140px at 88% 0%, rgba(79, 216, 198, 0.35), transparent 70%),
+    linear-gradient(135deg, #07332f, #0b3d4a 58%, #123a2f);
+}
+
+html:not([data-theme="light"]) .asst-head span {
+  color: #a5f3dc;
 }
 
 html:not([data-theme="light"]) .asst-body {
   background:
-    radial-gradient(400px 220px at 100% 0%, rgba(124, 58, 237, 0.16), transparent 70%),
-    radial-gradient(300px 200px at 0% 100%, rgba(6, 182, 212, 0.12), transparent 70%),
-    #070b16;
+    radial-gradient(400px 220px at 100% 0%, rgba(47, 199, 179, 0.12), transparent 70%),
+    radial-gradient(300px 200px at 0% 100%, rgba(227, 187, 125, 0.08), transparent 70%),
+    #08202a;
 }
 
 html:not([data-theme="light"]) .asst-body::-webkit-scrollbar-thumb {
-  background: #28324c;
+  background: #1d4551;
 }
 
 html:not([data-theme="light"]) .asst-msg.bot {
-  background: #101728;
-  border-color: rgba(255, 255, 255, 0.07);
-  color: #e6ecfb;
+  background: #0e2c36;
+  border-color: rgba(120, 214, 200, 0.14);
+  color: #e6f3f2;
 }
 
 html:not([data-theme="light"]) .asst-typing {
-  background: #101728;
-  border-color: rgba(255, 255, 255, 0.07);
+  background: #0e2c36;
+  border-color: rgba(120, 214, 200, 0.14);
+}
+
+html:not([data-theme="light"]) .asst-typing i {
+  background: var(--cyan);
 }
 
 html:not([data-theme="light"]) .asst-chips,
 html:not([data-theme="light"]) .asst-form {
-  background: #0a1020;
-  border-top-color: rgba(255, 255, 255, 0.07);
+  background: #0a2530;
+  border-top-color: rgba(120, 214, 200, 0.14);
 }
 
 html:not([data-theme="light"]) .asst-chip {
-  background: #101728;
-  border-color: #26314d;
-  color: #c2cee9;
+  background: #0e2c36;
+  border-color: #1d4551;
+  color: #c2dedc;
 }
 
 html:not([data-theme="light"]) .asst-chip:hover {
-  background: rgba(124, 58, 237, 0.22);
+  background: rgba(47, 199, 179, 0.2);
   border-color: var(--violet);
-  color: #e6dcff;
+  color: #eafffb;
 }
 
 html:not([data-theme="light"]) .asst-action {
-  background: #101728;
-  border-color: rgba(124, 58, 237, 0.45);
-  color: #c9b6ff;
+  background: #0e2c36;
+  border-color: rgba(79, 216, 198, 0.45);
+  color: #9deade;
 }
 
 html:not([data-theme="light"]) .asst-form input {
-  background: #070b16;
-  color: #e9eefb;
-  border-color: #26314d;
+  background: #08202a;
+  color: #e9f5f4;
+  border-color: #1d4551;
+}
+
+html:not([data-theme="light"]) .asst-close:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 /* ------------------------- زر تبديل الوضع (ليلي/نهاري) ------------------------- */
@@ -335,13 +560,18 @@ html:not([data-theme="light"]) .asst-form input {
 .theme-toggle:hover {
   transform: translateY(-1px);
   border-color: var(--violet);
-  background: rgba(124, 58, 237, 0.18);
-  box-shadow: 0 10px 22px -14px rgba(124, 58, 237, 0.9);
+  background: rgba(47, 199, 179, 0.16);
+  box-shadow: 0 10px 22px -14px rgba(47, 199, 179, 0.85);
+}
+
+.theme-toggle:active .tt-icon {
+  transform: rotate(180deg) scale(0.92);
 }
 
 .theme-toggle .tt-icon {
   font-size: 0.95rem;
   line-height: 1;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* --------------------------- استجابة الشاشات --------------------------- */

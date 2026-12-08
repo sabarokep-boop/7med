@@ -151,7 +151,18 @@
     sections.forEach(function (section) { navObserver.observe(section); });
   }
 
-  /* 7) ميلان ثلاثي الأبعاد لبطاقة الهيرو */
+  /* 7) هالة تتبع المؤشر داخل الهيرو */
+  var heroEl = doc.querySelector('.hero');
+
+  if (heroEl && !reduceMotion) {
+    heroEl.addEventListener('pointermove', function (event) {
+      var rect = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty('--hx', (event.clientX - rect.left) + 'px');
+      heroEl.style.setProperty('--hy', (event.clientY - rect.top) + 'px');
+    }, { passive: true });
+  }
+
+  /* 8) ميلان ثلاثي الأبعاد لبطاقة الهيرو */
   var heroCard = doc.querySelector('.hero-card');
 
   if (heroCard && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
@@ -169,7 +180,7 @@
     });
   }
 
-  /* 8) احتفال بصري عند اعتماد مشاركة */
+  /* 9) احتفال بصري عند اعتماد مشاركة */
   var confettiColors = ['#7c3aed', '#06b6d4', '#f59e0b', '#d946ef', '#34d399', '#fbbf24'];
 
   function celebrate() {
@@ -192,7 +203,7 @@
     }
   }
 
-  /* 9) مراقبة تغيّر محتوى الصفحة */
+  /* 10) مراقبة تغيّر محتوى الصفحة */
   var pending = null;
 
   function refresh() {
