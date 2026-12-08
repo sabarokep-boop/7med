@@ -11,6 +11,15 @@
 
   if (!reduceMotion) root.classList.add('js');
 
+  /* 0) بعد إعادة التحميل ابدأ من أعلى الصفحة مهما كان الموضع السابق */
+  function startAtTop() {
+    if (window.location.hash) return; // روابط الأقسام المباشرة تُحترم كما هي
+    var previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previous;
+  }
+
   /* 1) شريط تقدّم القراءة والهيدر */
   var progressBar = doc.getElementById('scrollProgress');
   var header = doc.querySelector('header');
@@ -239,6 +248,7 @@
 
   /* التشغيل */
   function init() {
+    startAtTop();
     refresh();
     statIds.forEach(function (id) {
       var node = doc.getElementById(id);
@@ -253,6 +263,13 @@
     init();
   }
   window.addEventListener('load', function () {
+    window.requestAnimationFrame(refresh);
+  });
+
+  // التحديث أو الرجوع لصفحة لم تُحفظ في الكاش: أعلى الصفحة لا آخر موضع
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) return;
+    startAtTop();
     window.requestAnimationFrame(refresh);
   });
 })();
