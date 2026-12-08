@@ -1,0 +1,627 @@
+/* =============================================================
+   مدرستي تتنافس — الوضع الليلي (الأسود) + روبوت «رفيق»
+   -------------------------------------------------------------
+   الوضع الليلي هو الافتراضي. لإرجاع الألوان الفاتحة يُضاف
+   data-theme="light" على وسم <html> (يفعلها زر التبديل).
+   ============================================================= */
+
+/* ------------------- 1) الألوان الافتراضية: ليلية ------------------- */
+:root {
+  --ink: #04060c;
+  --ink-2: #0a0f1c;
+  --ink-3: #121a30;
+
+  --navy: #eef2ff;
+  --navy-dark: #04060c;
+
+  --violet-soft: #1b1233;
+  --cyan-soft: #04222b;
+  --teal-light: #062430;
+  --gold-soft: #2a1f06;
+
+  --bg: #04060d;
+  --surface: #0b1120;
+  --text: #e9eefb;
+  --muted: #94a2c1;
+  --border: #1a2338;
+  --border-strong: #26314d;
+
+  --success: #34d399;
+  --success-bg: rgba(52, 211, 153, 0.14);
+  --warn: #fbbf24;
+  --warn-bg: rgba(251, 191, 36, 0.14);
+
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 26px 55px -26px rgba(0, 0, 0, 0.95);
+  --shadow-glow: 0 26px 60px -22px rgba(124, 58, 237, 0.7);
+
+  --grad-ink: linear-gradient(135deg, #04070f 0%, #101a34 60%, #04252f 100%);
+
+  color-scheme: dark;
+}
+
+/* --------------- إرجاع الألوان الأصلية عند اختيار النهاري --------------- */
+html[data-theme="light"] {
+  --navy: #101c3d;
+  --navy-dark: #070b18;
+
+  --violet-soft: #f0e9ff;
+  --cyan-soft: #e3fbff;
+  --teal-light: #e0f7fa;
+  --gold-soft: #fff5db;
+
+  --bg: #f4f6fd;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #5c6b86;
+  --border: #e4e9f6;
+  --border-strong: #d3dcf0;
+
+  --success: #0f766e;
+  --success-bg: #ccfbf1;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 20px 45px -22px rgba(23, 16, 63, 0.45);
+  --shadow-glow: 0 24px 55px -20px rgba(124, 58, 237, 0.5);
+
+  --grad-ink: linear-gradient(135deg, #0c1430 0%, #1b2a5c 60%, #0e4b6b 100%);
+
+  color-scheme: light;
+}
+
+/* ---------------------- 2) الخلفية السوداء العامة ---------------------- */
+html:not([data-theme="light"]) body {
+  background-color: #04060d;
+  background-image:
+    radial-gradient(1000px 520px at 100% -8%, rgba(124, 58, 237, 0.22), transparent 62%),
+    radial-gradient(900px 480px at -8% 18%, rgba(6, 182, 212, 0.15), transparent 62%),
+    radial-gradient(760px 420px at 50% 108%, rgba(245, 158, 11, 0.1), transparent 64%);
+}
+
+html:not([data-theme="light"]) ::selection {
+  background: rgba(124, 58, 237, 0.45);
+  color: #ffffff;
+}
+
+html:not([data-theme="light"]) .scroll-progress {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* -------------------------------- الهيدر -------------------------------- */
+html:not([data-theme="light"]) header {
+  background: rgba(5, 8, 16, 0.74);
+  border-bottom-color: rgba(26, 35, 56, 0.95);
+}
+
+html:not([data-theme="light"]) header.scrolled {
+  background: rgba(5, 8, 16, 0.93);
+  box-shadow: 0 16px 40px -28px rgba(0, 0, 0, 0.98);
+}
+
+html:not([data-theme="light"]) nav a {
+  color: #aab8d8;
+}
+
+html:not([data-theme="light"]) .brand-title {
+  background: linear-gradient(120deg, #d8b4fe, #ffffff 45%, #a5f3fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ------------------------------- الأزرار ------------------------------- */
+html:not([data-theme="light"]) .btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e6ecff;
+}
+
+html:not([data-theme="light"]) .btn-outline:hover {
+  background: rgba(124, 58, 237, 0.2);
+  border-color: rgba(196, 181, 253, 0.6);
+  color: #ffffff;
+}
+
+/* ----------------------------- بطاقة الهيرو ----------------------------- */
+html:not([data-theme="light"]) .hero-card {
+  background: linear-gradient(160deg, rgba(16, 22, 42, 0.97), rgba(8, 12, 24, 0.97));
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 34px 70px -30px rgba(0, 0, 0, 0.98), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ------------------------------- الأقسام ------------------------------- */
+html:not([data-theme="light"]) .section-title,
+html:not([data-theme="light"]) .card h3,
+html:not([data-theme="light"]) .panel-title,
+html:not([data-theme="light"]) .admin-item h4 {
+  color: #eef2ff;
+}
+
+html:not([data-theme="light"]) .section-tag {
+  background: rgba(124, 58, 237, 0.17);
+  border-color: rgba(124, 58, 237, 0.4);
+  color: #c9b6ff;
+}
+
+html:not([data-theme="light"]) .badge-track {
+  background: rgba(6, 182, 212, 0.13);
+  border-color: rgba(6, 182, 212, 0.34);
+  color: #9fe9f7;
+}
+
+html:not([data-theme="light"]) .chip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #c6d2ec;
+}
+
+html:not([data-theme="light"]) .chip.active {
+  color: #ffffff;
+}
+
+/* ------------------------------- اللوحات ------------------------------- */
+html:not([data-theme="light"]) .panel {
+  background: linear-gradient(165deg, rgba(14, 20, 36, 0.94), rgba(8, 12, 22, 0.95));
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme="light"]) .panel:hover {
+  border-color: rgba(124, 58, 237, 0.42);
+}
+
+/* ------------------------------ الحقول ------------------------------ */
+html:not([data-theme="light"]) .form-control,
+html:not([data-theme="light"]) .search-input {
+  background: #080d1a;
+  color: #e9eefb;
+  border-color: #25304b;
+}
+
+html:not([data-theme="light"]) .form-control:focus,
+html:not([data-theme="light"]) .search-input:focus {
+  background: #0b1224;
+  border-color: var(--violet);
+}
+
+html:not([data-theme="light"]) .form-control option,
+html:not([data-theme="light"]) .search-input option {
+  background: #0b1120;
+  color: #e9eefb;
+}
+
+html:not([data-theme="light"]) .form-group label {
+  color: #bcc9e6;
+}
+
+html:not([data-theme="light"]) .form-control::placeholder,
+html:not([data-theme="light"]) .search-input::placeholder {
+  color: #6f7f9f;
+}
+
+/* ------------------------------- الجداول ------------------------------- */
+html:not([data-theme="light"]) th {
+  background: linear-gradient(180deg, #111830, #0c1224);
+  color: #c3d0ee;
+}
+
+html:not([data-theme="light"]) tbody tr:hover {
+  background: rgba(124, 58, 237, 0.13);
+}
+
+html:not([data-theme="light"]) .rank-badge {
+  background: #141c31;
+  color: #c3d0ee;
+}
+
+html:not([data-theme="light"]) .pts-val {
+  color: #c8b6ff;
+}
+
+html:not([data-theme="light"]) .points-list li {
+  background: linear-gradient(135deg, #0f1626, #0b1120);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* ------------------------------ إدارة النتائج ------------------------------ */
+html:not([data-theme="light"]) .admin-box {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.17), rgba(6, 182, 212, 0.1));
+  border-color: rgba(124, 58, 237, 0.32);
+  color: #d5ddf4;
+}
+
+html:not([data-theme="light"]) .admin-item {
+  background: #0a1020;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme="light"]) .empty-state {
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+}
+
+html:not([data-theme="light"]) .status-rejected {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+html:not([data-theme="light"]) .status-pending {
+  color: #fbbf24;
+}
+
+html:not([data-theme="light"]) .status-approved {
+  color: #5eead4;
+}
+
+/* ------------------------------- المساعد ------------------------------- */
+html:not([data-theme="light"]) .assistant-panel {
+  background: linear-gradient(170deg, #0b1120, #060a14);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 34px 70px -22px rgba(0, 0, 0, 0.96);
+}
+
+html:not([data-theme="light"]) .asst-body {
+  background:
+    radial-gradient(400px 220px at 100% 0%, rgba(124, 58, 237, 0.16), transparent 70%),
+    radial-gradient(300px 200px at 0% 100%, rgba(6, 182, 212, 0.12), transparent 70%),
+    #070b16;
+}
+
+html:not([data-theme="light"]) .asst-body::-webkit-scrollbar-thumb {
+  background: #28324c;
+}
+
+html:not([data-theme="light"]) .asst-msg.bot {
+  background: #101728;
+  border-color: rgba(255, 255, 255, 0.07);
+  color: #e6ecfb;
+}
+
+html:not([data-theme="light"]) .asst-typing {
+  background: #101728;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme="light"]) .asst-chips,
+html:not([data-theme="light"]) .asst-form {
+  background: #0a1020;
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme="light"]) .asst-chip {
+  background: #101728;
+  border-color: #26314d;
+  color: #c2cee9;
+}
+
+html:not([data-theme="light"]) .asst-chip:hover {
+  background: rgba(124, 58, 237, 0.22);
+  border-color: var(--violet);
+  color: #e6dcff;
+}
+
+html:not([data-theme="light"]) .asst-action {
+  background: #101728;
+  border-color: rgba(124, 58, 237, 0.45);
+  color: #c9b6ff;
+}
+
+html:not([data-theme="light"]) .asst-form input {
+  background: #070b16;
+  color: #e9eefb;
+  border-color: #26314d;
+}
+
+/* ------------------------- زر تبديل الوضع (ليلي/نهاري) ------------------------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 38px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--violet);
+  background: rgba(124, 58, 237, 0.18);
+  box-shadow: 0 10px 22px -14px rgba(124, 58, 237, 0.9);
+}
+
+.theme-toggle .tt-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* =============================================================
+   3) الروبوت «رفيق» — ينزل من أعلى الصفحة بكلمة عشوائية
+   ============================================================= */
+.robot-dock {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 420;
+  pointer-events: none;
+}
+
+/* مقبض الإنزال */
+.robot-handle {
+  position: absolute;
+  top: 62px;
+  left: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 181, 253, 0.55);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.92), rgba(79, 70, 229, 0.92));
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 12px 26px -14px rgba(124, 58, 237, 0.95);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.robot-handle:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 16px 30px -12px rgba(124, 58, 237, 1);
+}
+
+.robot-handle .rh-ico {
+  font-size: 0.68rem;
+  transition: transform 0.35s ease;
+}
+
+.robot-dock.open .robot-handle .rh-ico {
+  transform: rotate(180deg);
+}
+
+/* نبضة تحفيزية عندما يكون الروبوت مرفوعًا */
+.robot-dock:not(.open) .robot-handle::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1px solid rgba(196, 181, 253, 0.7);
+  animation: robotPing 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes robotPing {
+  0% { opacity: 0.8; transform: scale(0.95); }
+  70% { opacity: 0; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+/* مسرح النزول + الحبل */
+.robot-stage {
+  position: absolute;
+  top: 84px;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.robot-rope {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  height: 0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(196, 181, 253, 0.9), rgba(6, 182, 212, 0.35));
+  box-shadow: 0 0 10px rgba(124, 58, 237, 0.65);
+  transition: height 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.robot-dock.open .robot-rope {
+  height: 104px;
+}
+
+.robot-hang {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: top 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.robot-dock.open .robot-hang {
+  top: 104px;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* جسم الروبوت */
+.robot-bot {
+  position: absolute;
+  top: 0;
+  left: -31px;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 19px;
+  border: 1px solid rgba(196, 181, 253, 0.6);
+  background: radial-gradient(circle at 50% 15%, #2b1f60, #0b1120 72%);
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.16), 0 20px 36px -18px rgba(0, 0, 0, 0.95);
+  transform-origin: top center;
+  animation: robotSway 3.6s ease-in-out infinite;
+  transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.robot-bot:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 0 6px rgba(124, 58, 237, 0.26), 0 22px 40px -18px rgba(124, 58, 237, 0.95);
+}
+
+.robot-bot:active {
+  transform: scale(0.96);
+}
+
+@keyframes robotSway {
+  0%, 100% { rotate: -3.5deg; }
+  50% { rotate: 3.5deg; }
+}
+
+/* عيون الروبوت */
+.robot-bot .rb-eye {
+  animation: robotBlink 5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes robotBlink {
+  0%, 92%, 100% { opacity: 1; }
+  95% { opacity: 0.15; }
+}
+
+html[data-theme="light"] .robot-bot {
+  background: radial-gradient(circle at 50% 15%, #ded2ff, #ffffff 72%);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+/* فقاعة الكلام */
+.robot-say {
+  position: absolute;
+  top: 74px;
+  left: 0;
+  transform: translate(-50%, -6px);
+  max-width: 250px;
+  min-width: 140px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  background: rgba(9, 14, 26, 0.96);
+  color: #e6ecff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.65;
+  text-align: center;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.95);
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.robot-dock.speaking .robot-say {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* زر «اسألني» داخل فقاعة الكلام */
+.robot-say .rs-open {
+  display: block;
+  margin: 0.4rem auto 0;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 181, 253, 0.5);
+  background: var(--grad-brand);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.robot-say .rs-open:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* قفزة الروبوت عند الضغط */
+.robot-bot.hop {
+  animation: robotSway 3.6s ease-in-out infinite, robotHop 0.45s ease;
+}
+
+@keyframes robotHop {
+  0% { margin-top: 0; }
+  40% { margin-top: -9px; }
+  100% { margin-top: 0; }
+}
+
+/* مطر الكلمات عند الضغط */
+.word-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 415;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.word-rain span {
+  position: absolute;
+  top: 120px;
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #e9d5ff;
+  text-shadow: 0 0 14px rgba(124, 58, 237, 0.85);
+  white-space: nowrap;
+  animation: wordFall 3s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes wordFall {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), 42vh) scale(1.05); }
+}
+
+/* --------------------------- استجابة الشاشات --------------------------- */
+@media (max-width: 760px) {
+  .theme-toggle .tt-label {
+    display: none;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .robot-bot {
+    width: 54px;
+    height: 54px;
+    left: -27px;
+  }
+
+  .robot-dock.open .robot-rope {
+    height: 88px;
+  }
+
+  .robot-dock.open .robot-hang {
+    top: 88px;
+  }
+
+  .robot-say {
+    max-width: 210px;
+    font-size: 0.78rem;
+  }
+}
