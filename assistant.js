@@ -434,7 +434,13 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && panelOpen) setOpen(false);
   });
-
+  /* --------------------- واجهة صغيرة للروبوت «رفيق» --------------------- */
+  window.ASST = {
+    open: function () { setOpen(true); },
+    close: function () { setOpen(false); },
+    isOpen: function () { return panelOpen; },
+    ask: function (text) { setOpen(true); ask(text); }
+  };
   // رسالة الترحيب
   addMessage('bot', 'أهلًا! أنا رفيق، مساعد منصة «مدرستي تتنافس».\nاسألني عن المسابقات، النقاط، أو ترتيب المدارس، وأقدر أفتح لك الأقسام وأجهّز نموذج التسجيل.');
 })();
