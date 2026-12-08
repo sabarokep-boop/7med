@@ -586,3 +586,36 @@ html:not([data-theme="light"]) .asst-close:hover {
     justify-content: center;
   }
 }
+
+/* --------------------------- انتقال الثيم: سهم بطيء --------------------------- */
+.theme-sweep {
+  position: fixed;
+  top: 0;
+  left: -32%;
+  width: 32%;
+  height: 3px;
+  pointer-events: none;
+  z-index: 1000;
+  background: linear-gradient(90deg, transparent 0%, rgba(47, 199, 179, 0.25) 15%, rgba(47, 199, 179, 0.95) 50%, rgba(227, 187, 125, 0.9) 85%, transparent 100%);
+  box-shadow: 0 0 14px rgba(47, 199, 179, 0.55), 0 0 28px rgba(227, 187, 125, 0.25);
+  opacity: 0;
+  will-change: left, opacity;
+  border-radius: 0 0 2px 2px;
+}
+
+.theme-sweep.sweep-ltr { animation: themeSweepLtr 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.theme-sweep.sweep-rtl { animation: themeSweepRtl 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes themeSweepLtr {
+  0%   { left: -34%; opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: 102%; opacity: 0; }
+}
+
+@keyframes themeSweepRtl {
+  0%   { left: 102%; opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: -34%; opacity: 0; }
+}

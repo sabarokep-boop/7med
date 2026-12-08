@@ -24,6 +24,16 @@
   }
 
   // مطابقة الواجهة للحالة المحفوظة (النهاري يُطبَّق أصلاً من سكربت الهيدر)
+  function triggerThemeSweep(toLight) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sweep = document.createElement('div');
+    sweep.className = 'theme-sweep ' + (toLight ? 'sweep-ltr' : 'sweep-rtl');
+    document.body.appendChild(sweep);
+    const cleanup = () => { if (sweep.parentNode) sweep.remove(); };
+    sweep.addEventListener('animationend', cleanup, { once: true });
+    window.setTimeout(cleanup, 2300);
+  }
+
   const navBox = document.querySelector('header .nav-container');
   if (navBox) {
     const toggle = document.createElement('button');
@@ -43,8 +53,10 @@
     };
 
     toggle.addEventListener('click', () => {
-      applyTheme(!isLight());
+      const nextLight = !isLight();
+      applyTheme(nextLight);
       sync();
+      triggerThemeSweep(nextLight);
     });
 
     sync();
