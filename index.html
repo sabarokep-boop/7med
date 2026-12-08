@@ -22,10 +22,22 @@
     <div class="nav-container">
       <a href="#top" class="brand">
         <svg width="46" height="46" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار مدرستي تتنافس">
-          <path d="M50 8L86 22V50C86 73 70 87 50 94C30 87 14 73 14 50V22L50 8Z" fill="#0f294a" stroke="#f59e0b" stroke-width="3"/>
-          <path d="M26 63C34 57 43 57 50 63C57 57 66 57 74 63V74C66 68 57 68 50 74C43 68 34 68 26 74V63Z" fill="#ffffff"/>
-          <path d="M36 54C36 41 43 32 50 24C57 32 64 41 64 54" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-          <polygon points="50,15 53,23 61,23 54.5,28 57,36 50,31 43,36 45.5,28 39,23 47,23" fill="#fde047"/>
+          <defs>
+            <linearGradient id="shieldFill" x1="50" y1="6" x2="50" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#12324a"/>
+              <stop offset="1" stop-color="#071820"/>
+            </linearGradient>
+            <linearGradient id="goldStroke" x1="12" y1="6" x2="88" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#f3d29a"/>
+              <stop offset="1" stop-color="#e3bb7d"/>
+            </linearGradient>
+          </defs>
+          <path d="M50 6L88 22V52C88 76 70 90 50 96C30 90 12 76 12 52V22Z" fill="url(#shieldFill)" stroke="url(#goldStroke)" stroke-width="2.5"/>
+          <path d="M22 26V50C22 68 34 80 50 85C66 80 78 68 78 50V26" fill="none" stroke="rgba(47,199,179,0.35)" stroke-width="1.2"/>
+          <path d="M28 64C36 58 44 58 50 64C56 58 64 58 72 64V76C64 70 56 70 50 76C44 70 36 70 28 76Z" fill="#ffffff" opacity="0.96"/>
+          <path d="M50 64V76" stroke="#0f294a" stroke-width="1.1" opacity="0.6"/>
+          <path d="M36 52C36 40 43 31 50 24C57 31 64 40 64 52" stroke="url(#goldStroke)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <polygon points="50,14 53,22 61,22 54.5,27 57,35 50,30 43,35 45.5,27 39,22 47,22" fill="#fde047" stroke="#e3bb7d" stroke-width="0.6"/>
         </svg>
         <div class="brand-text">
           <span class="brand-title">مدرستي تتنافس</span>
