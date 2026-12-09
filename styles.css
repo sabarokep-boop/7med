@@ -97,11 +97,12 @@ header.scrolled { background: rgba(255, 255, 255, 0.9); box-shadow: 0 14px 40px 
 header.scrolled .nav-container { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 
 .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
-.brand svg {
+.brand-logo {
+  width: 52px; height: 52px; display: block; border-radius: 50%;
   filter: drop-shadow(0 6px 14px rgba(var(--glow-rgb), 0.35));
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.brand:hover svg { transform: rotate(-6deg) scale(1.05); }
+.brand:hover .brand-logo { transform: rotate(-6deg) scale(1.05); }
 .brand-text { display: flex; flex-direction: column; }
 .brand-title {
   font-size: 1.15rem; font-weight: 900; line-height: 1.2;
@@ -293,7 +294,8 @@ nav a.active::after { transform: scaleX(0); }
 }
 .hero-card h3 { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0.7rem 0 0.25rem; }
 .hero-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
-.hero-card > svg { animation: bob 5s ease-in-out infinite; }
+.hero-logo { width: 96px; height: 96px; display: block; margin: 0 auto; border-radius: 50%; }
+.hero-card > img { animation: bob 5s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 .stats-grid {
