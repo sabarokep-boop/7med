@@ -49,7 +49,7 @@ window.MT = (function () {
       version: VERSION,
 
       organizer: {
-        name: 'محمد عبدالله بارشيد، محمد بامزعب',
+        name: 'محمد عبدالله بارشيد، محمد سرور بامزعب',
         role: 'إعداد وتأسيس المبادرة',
         scope: 'ساحل حضرموت',
         whatsapp: '+967 7XX XXX XXX'
@@ -148,8 +148,8 @@ window.MT = (function () {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.version === VERSION && Array.isArray(parsed.schools)) {
-          if (parsed.organizer && (parsed.organizer.name === 'محمد بارشيد' || parsed.organizer.name === 'محمد بارشيد، محمد بامزعب')) {
-            parsed.organizer.name = 'محمد عبدالله بارشيد، محمد بامزعب';
+          if (parsed.organizer && parsed.organizer.name !== 'محمد عبدالله بارشيد، محمد سرور بامزعب') {
+            parsed.organizer.name = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
             db = parsed;
             persist();
             return db;
