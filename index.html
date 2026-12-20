@@ -3,19 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي</title>
   <meta name="description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta name="theme-color" content="#071820" />
+  <meta name="author" content="محمد عبدالله بارشيد، محمد سرور بامزعب" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="canonical" href="https://sabarokep-boop.github.io/7med/" />
+
+  <!-- Open Graph / مشاركة الروابط -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="مدرستي تتنافس" />
+  <meta property="og:locale" content="ar_YE" />
+  <meta property="og:title" content="مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي" />
+  <meta property="og:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta property="og:url" content="https://sabarokep-boop.github.io/7med/" />
+  <meta property="og:image" content="https://sabarokep-boop.github.io/7med/assets/logo.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="شعار مدرستي تتنافس" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي" />
+  <meta name="twitter:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta name="twitter:image" content="https://sabarokep-boop.github.io/7med/assets/logo.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="assets/logo.png?v=1" />
-  <link rel="stylesheet" href="styles.css?v=6" />
-  <link rel="stylesheet" href="night.css?v=5" />
-  <script>(function(){try{if(localStorage.getItem('mt_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
-  <script>(function(){try{history.scrollRestoration='manual';}catch(e){}})();</script>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/logo-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="night.css?v=6" />
 </head>
 <body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
     <!-- شريط تقدّم القراءة -->
+  <noscript><div class="noscript">هذا الموقع يحتاج تشغيل JavaScript في المتصفح لعرض المسابقات ولوحة الترتيب ونماذج التسجيل.</div></noscript>
+
   <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
 
   <!-- Header -->
@@ -29,7 +55,7 @@
         </div>
       </a>
 
-      <nav>
+      <nav aria-label="التنقل الرئيسي">
         <a href="#competitions" class="active">المسابقات</a>
         <a href="#leaderboard">لوحة الترتيب</a>
         <a href="#schools">المدارس والإنجازات</a>
@@ -38,9 +64,13 @@
       </nav>
 
       <a href="#register" class="btn btn-primary btn-sm">سجّل مشاركتك</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="تبديل وضع ألوان الموقع" aria-pressed="false">
+        <span class="tt-icon" aria-hidden="true">☀️</span><span class="tt-label">نهاري</span>
+      </button>
     </div>
   </header>
 
+  <main id="main">
   <!-- Hero -->
   <section id="top" class="hero">
         <div class="hero-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -137,11 +167,11 @@
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>المدرسة</th>
-                <th>المدينة</th>
-                <th>مشاركات معتمدة</th>
-                <th>النقاط</th>
+                <th scope="col">#</th>
+                <th scope="col">المدرسة</th>
+                <th scope="col">المدينة</th>
+                <th scope="col">مشاركات معتمدة</th>
+                <th scope="col">النقاط</th>
               </tr>
             </thead>
             <tbody id="leaderboardBody"></tbody>
@@ -155,7 +185,7 @@
         </div>
         <ul class="points-list" id="pointsList"></ul>
         <div class="empty-state" style="margin-top:1rem;">
-          تُضاف نقاط المسابقة تلقائياً إلى المدرسة عند اعتماد المشاركة من لوحة الإدارة.
+          تختلف نقاط كل مسابقة حسب نوعها (20 إلى 40 نقطة)، وتُضاف كاملة إلى المدرسة عند اعتماد المشاركة من لوحة الإدارة.
         </div>
       </div>
     </div>
@@ -181,10 +211,10 @@
           <table>
             <thead>
               <tr>
-                <th>المدرسة</th>
-                <th>المدينة</th>
-                <th>التواصل</th>
-                <th>النقاط</th>
+                <th scope="col">المدرسة</th>
+                <th scope="col">المدينة</th>
+                <th scope="col">التواصل</th>
+                <th scope="col">النقاط</th>
               </tr>
             </thead>
             <tbody id="schoolsBody"></tbody>
@@ -199,19 +229,19 @@
         <form id="schoolForm" class="form-grid" novalidate>
           <div class="form-group">
             <label for="schoolName">اسم المدرسة</label>
-            <input id="schoolName" name="name" class="form-control" placeholder="مثال: ثانوية المكلا" required />
+            <input id="schoolName" name="name" class="form-control" placeholder="مثال: ثانوية المكلا" required maxlength="80" autocomplete="organization" />
           </div>
           <div class="form-group">
             <label for="schoolCity">المدينة</label>
-            <input id="schoolCity" name="city" class="form-control" placeholder="المكلا" />
+            <input id="schoolCity" name="city" class="form-control" placeholder="المكلا" maxlength="40" autocomplete="address-level2" />
           </div>
           <div class="form-group">
             <label for="schoolContact">مسؤول التواصل</label>
-            <input id="schoolContact" name="contact" class="form-control" placeholder="الاسم الكامل" />
+            <input id="schoolContact" name="contact" class="form-control" placeholder="الاسم الكامل" maxlength="60" autocomplete="name" />
           </div>
           <div class="form-group">
             <label for="schoolPhone">رقم الهاتف / واتساب</label>
-            <input id="schoolPhone" name="phone" class="form-control" placeholder="7XXXXXXXX" inputmode="tel" />
+            <input id="schoolPhone" name="phone" class="form-control" placeholder="7XXXXXXXX" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" />
           </div>
           <div class="form-group full">
             <button class="btn btn-secondary" type="submit">إضافة المدرسة</button>
@@ -244,19 +274,19 @@
           </div>
           <div class="form-group">
             <label for="regStudent">اسم الطالب / الطالبة</label>
-            <input id="regStudent" class="form-control" placeholder="الاسم الثلاثي" required />
+            <input id="regStudent" class="form-control" placeholder="الاسم الثلاثي" required maxlength="60" autocomplete="name" />
           </div>
           <div class="form-group">
             <label for="regGrade">الصف</label>
-            <input id="regGrade" class="form-control" placeholder="الثاني ثانوي" />
+            <input id="regGrade" class="form-control" placeholder="الثاني ثانوي" maxlength="30" />
           </div>
           <div class="form-group full">
             <label for="regContact">هاتف التواصل</label>
-            <input id="regContact" class="form-control" placeholder="7XXXXXXXX" inputmode="tel" />
+            <input id="regContact" class="form-control" placeholder="7XXXXXXXX" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" />
           </div>
           <div class="form-group full">
             <label for="regNotes">ملاحظات (اختياري)</label>
-            <textarea id="regNotes" class="form-control" rows="3" placeholder="أي تفاصيل إضافية…"></textarea>
+            <textarea id="regNotes" class="form-control" rows="3" placeholder="أي تفاصيل إضافية…" maxlength="300"></textarea>
           </div>
           <div class="form-group full">
             <button class="btn btn-primary" type="submit">إرسال طلب المشاركة</button>
@@ -292,21 +322,47 @@
     </div>
 
     <div class="panel">
-      <div class="admin-box">
-        كل اعتماد يضيف نقاط المسابقة تلقائياً إلى مدرسة المشارك، والرفض لا يضيف أي نقاط.
+      <div id="adminLock" class="admin-lock">
+        <div class="admin-lock-icon" aria-hidden="true">🔒</div>
+        <h3 class="panel-title">لوحة الإدارة مقفلة</h3>
+        <p class="section-sub">أدخل رمز الإدارة لعرض الطلبات واعتماد المشاركات.</p>
+        <form id="adminLockForm" class="admin-lock-form" novalidate>
+          <label class="sr-only" for="adminPin">رمز الإدارة</label>
+          <input id="adminPin" class="form-control" type="password" inputmode="numeric" autocomplete="off" placeholder="رمز الإدارة" maxlength="12" required />
+          <button class="btn btn-primary btn-sm" type="submit">فتح</button>
+        </form>
+        <small class="field-error" id="adminPinError" role="alert" hidden></small>
       </div>
-      <div class="panel-header">
-        <h3 class="panel-title">الطلبات الواردة</h3>
-        <select id="adminFilter" class="search-input" aria-label="تصفية الطلبات">
-          <option value="all">كل الطلبات</option>
-          <option value="pending">قيد المراجعة</option>
-          <option value="approved">المعتمدة</option>
-          <option value="rejected">المرفوضة</option>
-        </select>
+
+      <div id="adminContent" hidden>
+        <div class="admin-toolbar">
+          <span class="status-pill status-approved">الإدارة مفتوحة لهذه الجلسة</span>
+          <div class="admin-actions">
+            <button id="adminExport" class="btn btn-outline btn-sm" type="button">نسخة احتياطية</button>
+            <label class="btn btn-outline btn-sm" for="adminImport">استيراد نسخة</label>
+            <input id="adminImport" type="file" accept="application/json,.json" hidden />
+            <button id="adminReset" class="btn btn-outline btn-sm" type="button">استعادة الافتراضي</button>
+            <button id="adminLogout" class="btn btn-secondary btn-sm" type="button">قفل</button>
+          </div>
+        </div>
+        <div class="admin-box">
+          كل اعتماد يضيف نقاط المسابقة تلقائياً إلى مدرسة المشارك، والرفض لا يضيف أي نقاط.
+          البيانات محفوظة في هذا المتصفح فقط؛ استخدم «نسخة احتياطية» لحفظها في ملف.
+        </div>
+        <div class="panel-header">
+          <h3 class="panel-title">الطلبات الواردة</h3>
+          <select id="adminFilter" class="search-input" aria-label="تصفية الطلبات">
+            <option value="all">كل الطلبات</option>
+            <option value="pending">قيد المراجعة</option>
+            <option value="approved">المعتمدة</option>
+            <option value="rejected">المرفوضة</option>
+          </select>
+        </div>
+        <div id="adminList"></div>
       </div>
-      <div id="adminList"></div>
     </div>
   </section>
+  </main>
 
   <!-- Footer -->
   <footer>
@@ -324,10 +380,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js"></script>
-  <script src="assistant.js?v=9"></script>
-  <script src="effects.js?v=5"></script>
-  <script src="night.js?v=5"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=2"></script>
+  <script src="assistant.js?v=10"></script>
+  <script src="effects.js?v=6"></script>
+  <script src="night.js?v=6"></script>
 </body>
 </html>

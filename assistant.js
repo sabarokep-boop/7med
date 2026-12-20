@@ -32,7 +32,7 @@
   // نطبّع الجملة أولًا عبر MT.normalize ثم نستبدل كلمات العامية
   // بمرادفاتها الفصحى حتى تعمل نفس أنماط المطابقة.
   function dialectWord(body) {
-    return new RegExp('(?<![\\u0621-\\u064A])(' + body + ')(?![\\u0621-\\u064A])', 'g');
+    return new RegExp('(^|\\s)(?:' + body + ')(?=\\s|$)', 'g');
   }
 
   const COLLOQUIAL = [
@@ -52,7 +52,7 @@
   function expandDialect(norm) {
     let out = norm;
     for (let i = 0; i < COLLOQUIAL.length; i += 1) {
-      out = out.replace(dialectWord(COLLOQUIAL[i][0]), ' ' + COLLOQUIAL[i][1] + ' ');
+      out = out.replace(dialectWord(COLLOQUIAL[i][0]), '$1 ' + COLLOQUIAL[i][1] + ' ');
     }
     return out.replace(/\s+/g, ' ').trim();
   }
@@ -226,7 +226,8 @@
     const list = track
       ? MT.challenges().filter((c) => c.track === track)
       : MT.challenges();
-    return list.map((c) => '• ' + c.title + ' (+' + c.points + ' نقطة)').join('\n');
+    return list.map((c) => '• ' + c.title + ' (+' + c.points + ' نقطة)' +
+      (MT.isChallengeExpired(c) ? ' — انتهى الموعد' : '')).join('\n');
   }
 
   function answer(rawText) {
@@ -264,7 +265,7 @@
     }
     const term = TERMS.find((row) => {
       const key = MT.normalize(row[0]);
-      return new RegExp('(?<![\\u0621-\\u064A])(?:ال)?' + key + '(?![\\u0621-\\u064A])').test(t);
+      return new RegExp('(^|\\s)(?:ال)?' + key + '(?=\\s|$)').test(t);
     });
     if (term && /(معني|معنى|معناه|معناها|تعريف|يعني|ماذا يعني)/.test(t)) {
       return { text: term[1] };
@@ -297,7 +298,7 @@
     }
 
     if (/(نقاط|احتساب|نظام النقاط|كم نقطه)/.test(t) && !track && !/(متصدر|ترتيب|صدرين|افضل|احسن)/.test(t)) {
-      const rules = MT.pointsRules().map((r) => '• ' + r.label + ': +' + r.points).join('\n');
+      const rules = MT.pointsRules().map((r) => '• ' + r.label + ': ' + (r.badge || ('+' + r.points))).join('\n');
       return {
         text: 'نظام النقاط:\n' + rules
       };
@@ -345,6 +346,7 @@
 
     if (/(موعد|مواعيد|اخر يوم|ينتهي|تسليم| deadline|متى)/.test(t) && !/(نقاط)/.test(t)) {
       const next = MT.upcoming(3);
+      if (!next.length) return { text: 'لا توجد مواعيد قادمة للمسابقات حاليًا.' };
       const lines = next.map((c) => '• ' + c.title + ' — ' + MT.formatDate(c.deadline) + ' (' + MT.daysLeftLabel(c.deadline) + ')').join('\n');
       return {
         text: 'أقرب المواعيد:\n' + lines

@@ -619,3 +619,35 @@ html:not([data-theme="light"]) .asst-close:hover {
   88%  { opacity: 1; }
   100% { left: -34%; opacity: 0; }
 }
+
+/* ------------------- 2) إضافات الوضع الليلي ------------------- */
+html:not([data-theme="light"]) .field-error {
+  color: #ff9c9c;
+}
+
+html:not([data-theme="light"]) .form-control.is-invalid,
+html:not([data-theme="light"]) .search-input.is-invalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.15);
+}
+
+html:not([data-theme="light"]) .card-meta {
+  color: #93aeb5;
+}
+
+html:not([data-theme="light"]) .deadline-over {
+  color: var(--warn);
+}
+
+html:not([data-theme="light"]) .card.is-expired {
+  opacity: 0.7;
+}
+
+html:not([data-theme="light"]) .admin-toolbar {
+  border-bottom-color: rgba(120, 214, 200, 0.16);
+}
+
+html:not([data-theme="light"]) .btn[disabled] {
+  color: #9db9bf;
+  border-color: #1d4551;
+}

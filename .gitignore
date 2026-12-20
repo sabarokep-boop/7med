@@ -1,0 +1,5 @@
+# لقطات وملفات عمل محلية
+artifacts/
+node_modules/
+.DS_Store
+Thumbs.db

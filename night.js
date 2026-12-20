@@ -34,15 +34,21 @@
     window.setTimeout(cleanup, 2300);
   }
 
-  const navBox = document.querySelector('header .nav-container');
-  if (navBox) {
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'theme-toggle';
-    toggle.setAttribute('aria-label', 'تبديل وضع ألوان الموقع');
-    toggle.innerHTML = '<span class="tt-icon" aria-hidden="true">☀️</span><span class="tt-label">نهاري</span>';
-    navBox.appendChild(toggle);
-
+  // الزر موجود في الصفحة؛ وإن لم يوجد ننشئه تلقائيًا
+  let toggle = document.getElementById('themeToggle');
+  if (!toggle) {
+    const navBox = document.querySelector('header .nav-container');
+    if (navBox) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'themeToggle';
+      toggle.className = 'theme-toggle';
+      toggle.setAttribute('aria-label', 'تبديل وضع ألوان الموقع');
+      toggle.innerHTML = '<span class="tt-icon" aria-hidden="true">☀️</span><span class="tt-label">نهاري</span>';
+      navBox.appendChild(toggle);
+    }
+  }
+  if (toggle) {
     const sync = () => {
       const light = isLight();
       toggle.innerHTML = light

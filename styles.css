@@ -773,10 +773,12 @@ footer::before {
 }
 
 @media (max-width: 600px) {
-  section[id] { scroll-margin-top: 190px; }
+  section[id] { scroll-margin-top: 150px; }
   .nav-container { padding: 0.55rem 0.9rem; gap: 0.5rem; }
   .brand-slogan { display: none; }
   nav { order: 3; width: 100%; justify-content: flex-start; row-gap: 0.15rem; }
+  /* زر «سجّل مشاركتك» مخفي على الجوال لتوفير مساحة الهيدر (التسجيل متاح في القائمة والهيرو) */
+  .nav-container > .btn-sm { display: none; }
   header .btn-sm { font-size: 0.78rem; padding: 0.38rem 0.7rem; }
   .table-wrap table { min-width: 480px; }
   .form-grid { grid-template-columns: 1fr; }
@@ -797,3 +799,85 @@ footer::before {
   }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* =============================================================
+   تحسينات: وصولية • حالات النماذج • تفاصيل المسابقات • قفل الإدارة
+   ============================================================= */
+.skip-link {
+  position: fixed; top: -70px; right: 1rem; z-index: 1000;
+  background: var(--grad-brand); color: #ffffff; font-weight: 800; font-size: 0.86rem;
+  padding: 0.6rem 1rem; border-radius: 0 0 12px 12px; text-decoration: none;
+  box-shadow: 0 14px 30px -16px rgba(var(--glow-rgb), 0.9);
+  transition: top 0.2s ease;
+}
+.skip-link:focus { top: 0; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, .btn:focus-visible, label.btn:focus-visible {
+  outline: 3px solid rgba(var(--glow-rgb), 0.75); outline-offset: 2px;
+}
+
+.noscript {
+  margin: 1rem; padding: 1rem 1.2rem; border-radius: 14px; text-align: center;
+  background: var(--warn-bg); color: var(--warn); font-weight: 700;
+  border: 1px solid rgba(var(--glow-rgb), 0.25);
+}
+
+/* تفاصيل إضافية داخل بطاقة المسابقة */
+.card-meta {
+  display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin-top: 0.7rem;
+  font-size: 0.78rem; font-weight: 700; color: var(--muted);
+}
+.card-meta-item { display: inline-flex; align-items: center; gap: 0.25rem; }
+.card.is-expired { opacity: 0.78; }
+.card.is-expired:hover { transform: none; }
+.deadline { color: var(--muted); }
+.deadline-over { color: var(--warn); }
+.btn[disabled] {
+  opacity: 0.62; cursor: not-allowed; transform: none !important;
+  box-shadow: none; filter: grayscale(0.3);
+}
+.btn[disabled]::before { display: none; }
+
+/* أخطاء الحقول */
+.field-error {
+  display: block; margin-top: 0.15rem; font-size: 0.78rem; font-weight: 700;
+  color: #b91c1c; text-align: right;
+}
+.field-error[hidden] { display: none; }
+.form-control.is-invalid, .search-input.is-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+}
+
+/* لوحة الإدارة: القفل وشريط الأدوات */
+.admin-lock {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 0.55rem; padding: 1.4rem 0.5rem 1.2rem;
+}
+.admin-lock[hidden] { display: none; }
+.admin-lock-icon { font-size: 2rem; line-height: 1; }
+.admin-lock .section-sub { margin: 0 auto; }
+.admin-lock-form {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  flex-wrap: wrap; width: 100%; max-width: 360px; margin-top: 0.4rem;
+}
+.admin-lock-form .form-control { flex: 1 1 160px; text-align: center; letter-spacing: 0.2em; }
+.admin-lock.shake { animation: lockShake 0.35s ease; }
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.admin-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem;
+  padding-bottom: 0.9rem; border-bottom: 1px dashed var(--border-strong);
+}
+.admin-toolbar .admin-actions { align-items: center; }
+.admin-toolbar label.btn { margin: 0; }

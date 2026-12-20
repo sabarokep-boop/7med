@@ -1,0 +1,17 @@
+{
+  "name": "مدرستي تتنافس",
+  "short_name": "مدرستي تتنافس",
+  "description": "منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071820",
+  "theme_color": "#071820",
+  "icons": [
+    { "src": "assets/logo-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -10,7 +10,19 @@
   const state = {
     track: 'الكل',
     leaderSearch: '',
-    adminStatus: 'all'
+    adminStatus: 'all',
+    adminUnlocked: false
+  };
+
+  const UNLOCK_KEY = 'mt_admin_unlocked';
+
+  const SCHOOL_FIELDS = {
+    name: 'schoolName', city: 'schoolCity', contact: 'schoolContact', phone: 'schoolPhone'
+  };
+
+  const REGISTER_FIELDS = {
+    schoolId: 'regSchool', challengeId: 'regChallenge', studentName: 'regStudent',
+    grade: 'regGrade', contact: 'regContact', notes: 'regNotes'
   };
 
   function esc(value) {
@@ -40,6 +52,51 @@
     node.classList.add('flash');
   }
 
+  /* --------------------------- رسائل أخطاء الحقول --------------------------- */
+  function fieldError(id, message) {
+    const input = el(id);
+    if (!input) return;
+    const group = input.closest('.form-group') || input.parentNode;
+    let node = group.querySelector('.field-error');
+    if (!node) {
+      node = document.createElement('small');
+      node.className = 'field-error';
+      group.appendChild(node);
+    }
+    if (message) {
+      node.textContent = message;
+      node.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.add('is-invalid');
+    } else {
+      node.textContent = '';
+      node.hidden = true;
+      input.removeAttribute('aria-invalid');
+      input.classList.remove('is-invalid');
+    }
+  }
+
+  function clearErrors(form) {
+    if (!form) return;
+    form.querySelectorAll('.field-error').forEach((node) => {
+      node.textContent = '';
+      node.hidden = true;
+    });
+    form.querySelectorAll('[aria-invalid]').forEach((input) => {
+      input.removeAttribute('aria-invalid');
+      input.classList.remove('is-invalid');
+    });
+  }
+
+  function showFormError(fieldId, message) {
+    if (fieldId) {
+      fieldError(fieldId, message);
+      const input = el(fieldId);
+      if (input && typeof input.focus === 'function') input.focus({ preventScroll: false });
+    }
+    toast(message);
+  }
+
   /* ----------------------------- إحصائيات الهيرو ----------------------------- */
   function renderStats() {
     const data = MT.stats();
@@ -58,20 +115,32 @@
       return;
     }
 
-    grid.innerHTML = list.map((c) => [
-      '<article class="card">',
-      '  <div>',
-      '    <span class="badge-track">' + esc(c.track) + '</span>',
-      '    <h3>' + esc(c.title) + '</h3>',
-      '    <p>' + esc(c.description) + '</p>',
-      '  </div>',
-      '  <div class="card-footer">',
-      '    <span class="points-pill">+' + esc(c.points) + ' نقاط</span>',
-      '    <span>' + esc(MT.daysLeftLabel(c.deadline)) + '</span>',
-      '    <button class="btn btn-secondary btn-sm" type="button" data-register="' + esc(c.id) + '">سجّل</button>',
-      '  </div>',
-      '</article>'
-    ].join('')).join('');
+    grid.innerHTML = list.map((c) => {
+      const expired = MT.isChallengeExpired(c);
+      const typeIcon = c.type === 'فرق' ? '👥' : '👤';
+      const meta = [
+        '<span class="card-meta-item" title="آخر موعد للتسجيل">📅 ' + esc(MT.formatDate(c.deadline)) + '</span>',
+        c.venue ? '<span class="card-meta-item" title="مكان المسابقة">📍 ' + esc(c.venue) + '</span>' : '',
+        c.type ? '<span class="card-meta-item" title="نوع المشاركة">' + typeIcon + ' ' + esc(c.type) + '</span>' : ''
+      ].join('');
+      return [
+        '<article class="card' + (expired ? ' is-expired' : '') + '">',
+        '  <div>',
+        '    <span class="badge-track">' + esc(c.track) + '</span>',
+        '    <h3>' + esc(c.title) + '</h3>',
+        '    <p>' + esc(c.description) + '</p>',
+        '    <div class="card-meta">' + meta + '</div>',
+        '  </div>',
+        '  <div class="card-footer">',
+        '    <span class="points-pill">+' + esc(c.points) + ' نقاط</span>',
+        '    <span class="deadline' + (expired ? ' deadline-over' : '') + '">' + esc(MT.daysLeftLabel(c.deadline)) + '</span>',
+        expired
+          ? '    <button class="btn btn-outline btn-sm" type="button" disabled>انتهى الموعد</button>'
+          : '    <button class="btn btn-secondary btn-sm" type="button" data-register="' + esc(c.id) + '">سجّل</button>',
+        '  </div>',
+        '</article>'
+      ].join('');
+    }).join('');
   }
 
   function setTrack(track, silent) {
@@ -121,7 +190,8 @@
 
   function renderPointsRules() {
     el('pointsList').innerHTML = MT.pointsRules().map((rule) => (
-      '<li><span>' + esc(rule.label) + '</span><span class="points-badge">+' + esc(rule.points) + '</span></li>'
+      '<li><span>' + esc(rule.label) + '</span><span class="points-badge">' +
+      esc(rule.badge || ('+' + rule.points)) + '</span></li>'
     )).join('');
   }
 
@@ -173,9 +243,11 @@
     challengeSelect.innerHTML = '<option value="">— اختر المسابقة —</option>' + MT.TRACKS.map((track) => {
       const items = groups[track] || [];
       if (!items.length) return '';
-      return '<optgroup label="' + esc(track) + '">' + items.map((c) => (
-        '<option value="' + esc(c.id) + '">' + esc(c.title) + ' (+' + esc(c.points) + ')</option>'
-      )).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(track) + '">' + items.map((c) => {
+        const expired = MT.isChallengeExpired(c);
+        return '<option value="' + esc(c.id) + '"' + (expired ? ' disabled' : '') + '>' +
+          esc(c.title) + ' (+' + esc(c.points) + ')' + (expired ? ' — انتهى الموعد' : '') + '</option>';
+      }).join('') + '</optgroup>';
     }).join('');
 
     schoolSelect.value = currentSchool;
@@ -184,6 +256,12 @@
 
   function presetRegistration(challengeId) {
     fillSelects();
+    const challenge = MT.challengeById(challengeId);
+    if (!challenge) return;
+    if (MT.isChallengeExpired(challenge)) {
+      toast('انتهى موعد هذه المسابقة.');
+      return;
+    }
     const select = el('regChallenge');
     select.value = challengeId;
     document.getElementById('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -196,6 +274,9 @@
 
   function handleRegister(event) {
     event.preventDefault();
+    const form = event.target;
+    clearErrors(form);
+
     const payload = {
       schoolId: el('regSchool').value,
       challengeId: el('regChallenge').value,
@@ -205,25 +286,63 @@
       notes: el('regNotes').value
     };
 
+    if (!payload.schoolId) return showFormError('regSchool', 'اختر مدرسة مسجلة.');
+    if (!payload.challengeId) return showFormError('regChallenge', 'اختر مسابقة.');
+    if (String(payload.studentName || '').trim().length < 3) {
+      return showFormError('regStudent', 'اكتب اسم الطالب أو الطالبة (3 أحرف على الأقل).');
+    }
+
     const result = MT.addParticipation(payload);
     if (!result.ok) {
-      toast(result.message);
+      showFormError(REGISTER_FIELDS[result.field] || null, result.message);
       return;
     }
 
-    event.target.reset();
+    form.reset();
     fillSelects();
     toast('تم إرسال طلب المشاركة، وسيُراجع من إدارة النتائج.');
   }
 
+  function handleSchoolSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    clearErrors(form);
+
+    const result = MT.addSchool({
+      name: el('schoolName').value,
+      city: el('schoolCity').value,
+      contact: el('schoolContact').value,
+      phone: el('schoolPhone').value
+    });
+    if (!result.ok) {
+      showFormError(SCHOOL_FIELDS[result.field] || null, result.message);
+      return;
+    }
+    form.reset();
+    toast('أُضيفت المدرسة: ' + result.item.name);
+  }
+
   /* ------------------------------- الإدارة ------------------------------- */
+  function readUnlocked() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (err) { return false; }
+  }
+
+  function writeUnlocked(value) {
+    try {
+      if (value) sessionStorage.setItem(UNLOCK_KEY, '1');
+      else sessionStorage.removeItem(UNLOCK_KEY);
+    } catch (err) { /* التخزين قد يكون معطلًا */ }
+  }
+
   function statusPill(status) {
     return '<span class="status-pill status-' + esc(status) + '">' +
       esc(MT.STATUS_LABELS[status] || status) + '</span>';
   }
 
   function renderAdmin() {
+    if (!state.adminUnlocked) return;
     const wrap = el('adminList');
+    if (!wrap) return;
     let list = MT.participations();
 
     if (state.adminStatus !== 'all') {
@@ -259,6 +378,31 @@
     }).join('');
   }
 
+  function renderAdminGate() {
+    const lock = el('adminLock');
+    const content = el('adminContent');
+    if (!lock || !content) return;
+    lock.hidden = state.adminUnlocked;
+    content.hidden = !state.adminUnlocked;
+    if (state.adminUnlocked) renderAdmin();
+  }
+
+  function unlockAdmin() {
+    state.adminUnlocked = true;
+    writeUnlocked(true);
+    const pin = el('adminPin');
+    if (pin) pin.value = '';
+    renderAdminGate();
+    toast('تم فتح لوحة الإدارة لهذه الجلسة.');
+  }
+
+  function lockAdmin() {
+    state.adminUnlocked = false;
+    writeUnlocked(false);
+    renderAdminGate();
+    toast('تم قفل لوحة الإدارة.');
+  }
+
   /* ----------------------------- ربط الأزرار ----------------------------- */
   function bindEvents() {
     document.querySelectorAll('#trackFilters .chip').forEach((chip) => {
@@ -277,21 +421,15 @@
     });
 
     el('registerForm').addEventListener('submit', handleRegister);
+    el('registerForm').addEventListener('input', (event) => {
+      const key = Object.keys(REGISTER_FIELDS).find((k) => REGISTER_FIELDS[k] === event.target.id);
+      if (key) fieldError(event.target.id, '');
+    });
 
-    el('schoolForm').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const result = MT.addSchool({
-        name: el('schoolName').value,
-        city: el('schoolCity').value,
-        contact: el('schoolContact').value,
-        phone: el('schoolPhone').value
-      });
-      if (!result.ok) {
-        toast(result.message);
-        return;
-      }
-      event.target.reset();
-      toast('أُضيفت المدرسة: ' + result.item.name);
+    el('schoolForm').addEventListener('submit', handleSchoolSubmit);
+    el('schoolForm').addEventListener('input', (event) => {
+      const key = Object.keys(SCHOOL_FIELDS).find((k) => SCHOOL_FIELDS[k] === event.target.id);
+      if (key) fieldError(event.target.id, '');
     });
 
     el('adminFilter').addEventListener('change', (event) => {
@@ -300,6 +438,7 @@
     });
 
     el('adminList').addEventListener('click', (event) => {
+      if (!state.adminUnlocked) return;
       const approve = event.target.closest('[data-approve]');
       const reject = event.target.closest('[data-reject]');
       const remove = event.target.closest('[data-remove]');
@@ -319,6 +458,100 @@
         toast(res.ok ? 'تم حذف الطلب.' : res.message);
       }
     });
+
+    // قفل لوحة الإدارة
+    const lockForm = el('adminLockForm');
+    if (lockForm) {
+      lockForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = el('adminPin');
+        const error = el('adminPinError');
+        setLockError(false);
+
+        function setLockError(show) {
+          if (error) {
+            error.hidden = !show;
+            error.textContent = show ? 'رمز الإدارة غير صحيح.' : '';
+          }
+          const lock = el('adminLock');
+          if (show && lock) {
+            lock.classList.remove('shake');
+            void lock.offsetWidth;
+            lock.classList.add('shake');
+          }
+          if (input) {
+            if (show) input.setAttribute('aria-invalid', 'true');
+            else input.removeAttribute('aria-invalid');
+            if (show) {
+              input.value = '';
+              input.focus();
+            }
+          }
+        }
+
+        const value = String(input ? input.value : '').trim();
+        if (value && value === String(MT.ADMIN_PIN)) {
+          unlockAdmin();
+        } else if (value) {
+          setLockError(true);
+        } else {
+          toast('أدخل رمز الإدارة.');
+          if (input) input.focus();
+        }
+      });
+    }
+
+    const logout = el('adminLogout');
+    if (logout) logout.addEventListener('click', lockAdmin);
+
+    // نسخة احتياطية (JSON)
+    const exportBtn = el('adminExport');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const blob = new Blob([MT.exportData()], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'madrasati-data-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('تم تنزيل النسخة الاحتياطية.');
+      });
+    }
+
+    // استيراد نسخة
+    const importInput = el('adminImport');
+    if (importInput) {
+      importInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          toast('الملف كبير جدًا (الحد 2 ميجابايت).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = MT.importData(String(reader.result || ''));
+          toast(res.message);
+        };
+        reader.onerror = () => toast('تعذّر قراءة الملف.');
+        reader.readAsText(file);
+      });
+    }
+
+    // استعادة البيانات الافتراضية
+    const resetBtn = el('adminReset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const ok = window.confirm('سيتم حذف كل التعديلات المحلية والعودة إلى البيانات الافتراضية. هل أنت متأكد؟');
+        if (!ok) return;
+        MT.reset();
+        toast('تمت استعادة البيانات الافتراضية.');
+      });
+    }
 
     // روابط الأقسام: إبلاغ المساعد بالانتقال
     document.querySelectorAll('a[href^="#"]').forEach((link) => {
@@ -341,12 +574,13 @@
     renderPointsRules();
     renderSchools();
     fillSelects();
-    renderAdmin();
+    renderAdminGate();
   }
 
   function init() {
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
+    state.adminUnlocked = readUnlocked();
     bindEvents();
     renderAll();
   }

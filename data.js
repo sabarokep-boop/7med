@@ -3,18 +3,37 @@
    -------------------------------------------------------------
    هيكل واحد واضح لكل شيء:
      schools        : المدارس
-     challenges     : المسابقات (لكل مسابقة مسار ونقاط)
+     challenges     : المسابقات (لكل مسابقة مسار ونقاط وموعد)
      participations : المشاركات (تربط مدرسة + مسابقة + طالب + حالة)
      pointsRules    : قواعد احتساب النقاط المعروضة
 
    كل قراءة/كتابة تمر من هنا، وتُحفظ في localStorage،
    وبعد كل تعديل يُطلق حدث "mt:change" للواجهة والمساعد.
+   ملاحظة: البيانات محلية في متصفح كل جهاز. عند ربط المنصة
+   بقاعدة بيانات SQL تُستبدل دوال القراءة/الكتابة هنا فقط.
    ============================================================= */
 window.MT = (function () {
   'use strict';
 
   const STORAGE_KEY = 'mt_data_v1';
-  const VERSION = 1;
+  const VERSION = 2;
+
+  // اسم المؤسسين المعتمد (يُفرض دائمًا مهما كان المحفوظ قديمًا)
+  const FOUNDERS = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
+
+  // رمز قفل لوحة الإدارة (قفل خفيف ضد العبث العابر — ليس حماية أمنية حقيقية)
+  // غيّره من هنا عند الحاجة: أرقام من 4 إلى 12 خانة.
+  const ADMIN_PIN = '2026';
+
+  const LIMITS = {
+    schoolName: 80,
+    city: 40,
+    contact: 60,
+    phone: 20,
+    studentName: 60,
+    grade: 30,
+    notes: 300
+  };
 
   const TRACKS = [
     'المنافسات العلمية',
@@ -49,7 +68,7 @@ window.MT = (function () {
       version: VERSION,
 
       organizer: {
-        name: 'محمد عبدالله بارشيد، محمد سرور بامزعب',
+        name: FOUNDERS,
         role: 'إعداد وتأسيس المبادرة',
         scope: 'ساحل حضرموت',
         whatsapp: '+967 7XX XXX XXX'
@@ -67,52 +86,52 @@ window.MT = (function () {
         {
           id: 'ct_1', track: 'المنافسات العلمية', title: 'أولمبياد الرياضيات',
           description: 'اختبار تحريري في الجبر والهندسة والتفكير المنطقي على مستوى المديريات.',
-          points: 30, deadline: '2026-12-18', type: 'فردي', venue: 'ثانوية المكلا النموذجية'
+          points: 30, deadline: '2026-12-30', type: 'فردي', venue: 'ثانوية المكلا النموذجية'
         },
         {
           id: 'ct_2', track: 'المنافسات العلمية', title: 'مسابقة الفيزياء التطبيقية',
           description: 'تجارب عملية وتحديات حسابية في الميكانيكا والكهرباء ضمن فرق من طالبين.',
-          points: 25, deadline: '2026-12-24', type: 'فرق', venue: 'مركز العلوم بالمكلا'
+          points: 25, deadline: '2027-01-06', type: 'فرق', venue: 'مركز العلوم بالمكلا'
         },
         {
           id: 'ct_3', track: 'منافسات اللغات', title: 'مسابقة الخطابة باللغة العربية',
           description: 'خطبة قصيرة لا تتجاوز خمس دقائق في موضوع يُسحب يوم المسابقة.',
-          points: 25, deadline: '2027-01-08', type: 'فردي', venue: 'قاعة المدرسة'
+          points: 25, deadline: '2027-01-14', type: 'فردي', venue: 'قاعة المدرسة'
         },
         {
           id: 'ct_4', track: 'منافسات اللغات', title: 'تحدي الإنجليزية Spelling Bee',
           description: 'تهجئة كلمات وترجمة فورية ومحادثة قصيرة أمام لجنة تحكيم.',
-          points: 20, deadline: '2027-01-12', type: 'فردي', venue: 'مدرسة الشحر الثانوية'
+          points: 20, deadline: '2027-01-21', type: 'فردي', venue: 'مدرسة الشحر الثانوية'
         },
         {
           id: 'ct_5', track: 'الابتكار والتقنية', title: 'هاكاثون الحلول الذكية',
           description: 'فريق من ثلاثة طلاب يقدّم حلًا تقنيًا لمشكلة تعليمية أو مجتمعية خلال يومين.',
-          points: 40, deadline: '2027-01-20', type: 'فرق', venue: 'حاضنة الأعمال'
+          points: 40, deadline: '2027-01-28', type: 'فرق', venue: 'حاضنة الأعمال'
         },
         {
           id: 'ct_6', track: 'الابتكار والتقنية', title: 'مسابقة الروبوت التعليمي',
           description: 'تصميم روبوت صغير ينفذ مسارًا محددًا بأقل زمن وأعلى دقة.',
-          points: 35, deadline: '2027-01-26', type: 'فرق', venue: 'نادي التقنية'
+          points: 35, deadline: '2027-02-04', type: 'فرق', venue: 'نادي التقنية'
         },
         {
           id: 'ct_7', track: 'الثقافة والإبداع', title: 'مسابقة الشعر والقصة القصيرة',
           description: 'نص إبداعي غير منشور يُقيّمه محكّمون من خارج المدارس.',
-          points: 25, deadline: '2027-02-02', type: 'فردي', venue: 'بيت الثقافة'
+          points: 25, deadline: '2027-02-11', type: 'فردي', venue: 'بيت الثقافة'
         },
         {
           id: 'ct_8', track: 'الثقافة والإبداع', title: 'معرض الفنون التشكيلية',
           description: 'لوحة أو عمل تشكيلي حول هوية ساحل حضرموت، مع شرح قصير للعمل.',
-          points: 20, deadline: '2027-02-07', type: 'فردي', venue: 'قاعة المعارض'
+          points: 20, deadline: '2027-02-18', type: 'فردي', venue: 'قاعة المعارض'
         },
         {
           id: 'ct_9', track: 'المبادرات المجتمعية', title: 'مبادرة تشجير المدارس',
           description: 'منظّمة فريق مدرسي لمبادرة تشجير مع خطة تنفيذ وأثر قابل للقياس.',
-          points: 30, deadline: '2027-02-14', type: 'فرق', venue: 'المدارس المشاركة'
+          points: 30, deadline: '2027-02-25', type: 'فرق', venue: 'المدارس المشاركة'
         },
         {
           id: 'ct_10', track: 'المبادرات المجتمعية', title: 'حملة التوعية الصحية',
           description: 'حملة داخل المدرسة والحي المحيط تشمل مواد توعوية ويومًا مفتوحًا.',
-          points: 25, deadline: '2027-02-20', type: 'فرق', venue: 'المدارس المشاركة'
+          points: 25, deadline: '2027-03-04', type: 'فرق', venue: 'المدارس المشاركة'
         }
       ],
 
@@ -128,14 +147,120 @@ window.MT = (function () {
         { id: 'pt_9', schoolId: 'sc_1', challengeId: 'ct_8', studentName: 'نورة الصبان', grade: 'الأول ثانوي', contact: '7XX XXX 209', notes: '', status: 'rejected', pointsAwarded: 0, createdAt: '2026-11-30T07:25:00.000Z' }
       ],
 
+      // قواعد مطابقة لسلوك المنصة الفعلي: نقاط كل مسابقة تُضاف كاملة عند الاعتماد
       pointsRules: [
-        { id: 'pr_1', label: 'المركز الأول في مسابقة', points: 30 },
-        { id: 'pr_2', label: 'المركز الثاني في مسابقة', points: 20 },
-        { id: 'pr_3', label: 'المركز الثالث في مسابقة', points: 10 },
-        { id: 'pr_4', label: 'مشاركة معتمدة', points: 5 },
-        { id: 'pr_5', label: 'مبادرة مجتمعية منفذة', points: 15 }
+        { id: 'pr_1', label: 'نقاط المسابقات', badge: '20 – 40 نقطة' },
+        { id: 'pr_2', label: 'اعتماد المشاركة', badge: '+ نقاط المسابقة' },
+        { id: 'pr_3', label: 'المشاركة قيد المراجعة', badge: '0 نقطة' },
+        { id: 'pr_4', label: 'رفض المشاركة', badge: '0 نقطة' },
+        { id: 'pr_5', label: 'إضافة مدرسة جديدة', badge: '0 نقطة' }
       ]
     };
+  }
+
+  /* --------------------------- مساعدات النصوص --------------------------- */
+  function cleanText(value, max) {
+    const text = String(value == null ? '' : value)
+      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (typeof max === 'number' && max > 0) return text.slice(0, max + 1);
+    return text;
+  }
+
+  function toLatinDigits(text) {
+    return String(text == null ? '' : text)
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  }
+
+  // يحوّل الرقم إلى أرقام لاتينية فقط (بدون مسافات أو رموز)
+  function normalizePhone(value) {
+    return toLatinDigits(value).replace(/[^\d]/g, '');
+  }
+
+  function isValidPhone(digits) {
+    return /^\d{7,15}$/.test(String(digits || ''));
+  }
+
+  /* --------------------------- التحقق والتطبيع --------------------------- */
+  // يحوّل أي بيانات محفوظة (حتى القديمة أو المعدّلة يدويًا) إلى هيكل سليم
+  function sanitize(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const base = seed();
+    const out = { version: VERSION };
+
+    const org = raw.organizer && typeof raw.organizer === 'object' ? raw.organizer : {};
+    out.organizer = {
+      name: FOUNDERS,
+      role: 'إعداد وتأسيس المبادرة',
+      scope: cleanText(org.scope, LIMITS.city) || base.organizer.scope,
+      whatsapp: cleanText(org.whatsapp, 30) || base.organizer.whatsapp
+    };
+
+    // المدارس
+    const seenSchoolIds = {};
+    const seenNames = {};
+    out.schools = [];
+    (Array.isArray(raw.schools) ? raw.schools : []).forEach((s) => {
+      if (!s || typeof s !== 'object') return;
+      const name = cleanText(s.name, LIMITS.schoolName);
+      if (name.length < 2) return;
+      const key = normalize(name);
+      if (seenNames[key]) return;
+      let id = cleanText(s.id, 40) || uid('sc');
+      if (seenSchoolIds[id]) id = uid('sc');
+      seenSchoolIds[id] = true;
+      seenNames[key] = true;
+      out.schools.push({
+        id: id,
+        name: name,
+        city: cleanText(s.city, LIMITS.city) || 'غير محدد',
+        contact: cleanText(s.contact, LIMITS.contact),
+        phone: cleanText(s.phone, LIMITS.phone),
+        createdAt: cleanText(s.createdAt, 40) || new Date().toISOString()
+      });
+    });
+
+    // المسابقات: المصدر هو القائمة الرسمية في الكود (لا تُعدّل من الواجهة)
+    out.challenges = base.challenges.map((c) => Object.assign({}, c));
+
+    // المشاركات
+    const schoolIds = {};
+    out.schools.forEach((s) => { schoolIds[s.id] = true; });
+    const challengeByIdMap = {};
+    out.challenges.forEach((c) => { challengeByIdMap[c.id] = c; });
+    const seenP = {};
+    out.participations = [];
+    (Array.isArray(raw.participations) ? raw.participations : []).forEach((p) => {
+      if (!p || typeof p !== 'object') return;
+      if (!schoolIds[p.schoolId] || !challengeByIdMap[p.challengeId]) return;
+      const studentName = cleanText(p.studentName, LIMITS.studentName);
+      if (studentName.length < 2) return;
+      let id = cleanText(p.id, 40) || uid('pt');
+      if (seenP[id]) id = uid('pt');
+      seenP[id] = true;
+      const status = STATUS_LABELS[p.status] ? p.status : 'pending';
+      const challenge = challengeByIdMap[p.challengeId];
+      const item = {
+        id: id,
+        schoolId: p.schoolId,
+        challengeId: p.challengeId,
+        studentName: studentName,
+        grade: cleanText(p.grade, LIMITS.grade),
+        contact: cleanText(p.contact, LIMITS.phone),
+        notes: cleanText(p.notes, LIMITS.notes),
+        status: status,
+        pointsAwarded: status === 'approved' ? (Number(challenge.points) || 0) : 0,
+        createdAt: cleanText(p.createdAt, 40) || new Date().toISOString()
+      };
+      const reviewedAt = cleanText(p.reviewedAt, 40);
+      if (reviewedAt) item.reviewedAt = reviewedAt;
+      out.participations.push(item);
+    });
+
+    out.pointsRules = base.pointsRules.map((r) => Object.assign({}, r));
+    return out;
   }
 
   /* --------------------------- الحفظ والتحميل --------------------------- */
@@ -147,14 +272,10 @@ window.MT = (function () {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === VERSION && Array.isArray(parsed.schools)) {
-          if (parsed.organizer && parsed.organizer.name !== 'محمد عبدالله بارشيد، محمد سرور بامزعب') {
-            parsed.organizer.name = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
-            db = parsed;
-            persist();
-            return db;
-          }
-          db = parsed;
+        const clean = sanitize(parsed);
+        if (clean) {
+          db = clean;
+          persist();
           return db;
         }
       }
@@ -249,6 +370,7 @@ window.MT = (function () {
       challenges: data.challenges.length,
       approved: data.participations.filter((p) => p.status === 'approved').length,
       pending: data.participations.filter((p) => p.status === 'pending').length,
+      rejected: data.participations.filter((p) => p.status === 'rejected').length,
       totalParticipations: data.participations.length
     };
   }
@@ -261,11 +383,21 @@ window.MT = (function () {
     }));
   }
 
+  // المسابقات التي لم ينتهِ موعدها فقط، مرتبة بالأقرب موعدًا
   function upcoming(limit) {
     return challenges()
-      .slice()
+      .filter((c) => {
+        const left = daysLeft(c.deadline);
+        return left !== null && left >= 0;
+      })
       .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)))
       .slice(0, limit || 3);
+  }
+
+  function isChallengeExpired(challenge) {
+    if (!challenge) return false;
+    const left = daysLeft(challenge.deadline);
+    return left !== null && left < 0;
   }
 
   function findSchoolByName(query) {
@@ -282,17 +414,32 @@ window.MT = (function () {
 
   /* ------------------------------ كتابة ------------------------------ */
   function addSchool(input) {
-    const name = String(input.name || '').trim();
-    const city = String(input.city || '').trim();
-    const contact = String(input.contact || '').trim();
-    const phone = String(input.phone || '').trim();
+    const data = load();
+    const src = input && typeof input === 'object' ? input : {};
+    const name = cleanText(src.name);
+    const city = cleanText(src.city);
+    const contact = cleanText(src.contact);
+    const rawPhone = cleanText(src.phone);
+    const phone = normalizePhone(rawPhone);
 
     if (name.length < 3) {
-      return { ok: false, message: 'اسم المدرسة قصير جدًا.' };
+      return { ok: false, field: 'name', message: 'اسم المدرسة قصير جدًا (3 أحرف على الأقل).' };
     }
-    const duplicate = load().schools.some((s) => normalize(s.name) === normalize(name));
+    if (name.length > LIMITS.schoolName) {
+      return { ok: false, field: 'name', message: 'اسم المدرسة طويل جدًا (الحد ' + LIMITS.schoolName + ' حرفًا).' };
+    }
+    if (city.length > LIMITS.city) {
+      return { ok: false, field: 'city', message: 'اسم المدينة طويل جدًا.' };
+    }
+    if (contact.length > LIMITS.contact) {
+      return { ok: false, field: 'contact', message: 'اسم مسؤول التواصل طويل جدًا.' };
+    }
+    if (rawPhone && !isValidPhone(phone)) {
+      return { ok: false, field: 'phone', message: 'رقم الهاتف غير صحيح. اكتب الأرقام فقط (7 إلى 15 رقمًا).' };
+    }
+    const duplicate = data.schools.some((s) => normalize(s.name) === normalize(name));
     if (duplicate) {
-      return { ok: false, message: 'هذه المدرسة مسجلة بالفعل.' };
+      return { ok: false, field: 'name', message: 'هذه المدرسة مسجلة بالفعل.' };
     }
 
     const school = {
@@ -300,7 +447,7 @@ window.MT = (function () {
       name: name,
       city: city || 'غير محدد',
       contact: contact,
-      phone: phone,
+      phone: rawPhone ? phone : '',
       createdAt: new Date().toISOString()
     };
     db.schools.push(school);
@@ -309,22 +456,55 @@ window.MT = (function () {
   }
 
   function addParticipation(input) {
-    const schoolId = String(input.schoolId || '');
-    const challengeId = String(input.challengeId || '');
-    const studentName = String(input.studentName || '').trim();
+    const data = load();
+    const src = input && typeof input === 'object' ? input : {};
+    const schoolId = String(src.schoolId || '').trim();
+    const challengeId = String(src.challengeId || '').trim();
+    const studentName = cleanText(src.studentName);
+    const grade = cleanText(src.grade);
+    const rawContact = cleanText(src.contact);
+    const contact = normalizePhone(rawContact);
+    const notes = cleanText(src.notes);
 
-    if (!schoolById(schoolId)) return { ok: false, message: 'اختر مدرسة مسجلة.' };
-    if (!challengeById(challengeId)) return { ok: false, message: 'اختر مسابقة.' };
-    if (studentName.length < 3) return { ok: false, message: 'اكتب اسم الطالب أو الطالبة.' };
+    if (!schoolById(schoolId)) return { ok: false, field: 'schoolId', message: 'اختر مدرسة مسجلة.' };
+    const challenge = challengeById(challengeId);
+    if (!challenge) return { ok: false, field: 'challengeId', message: 'اختر مسابقة.' };
+    if (isChallengeExpired(challenge)) {
+      return { ok: false, field: 'challengeId', message: 'انتهى موعد هذه المسابقة، اختر مسابقة أخرى.' };
+    }
+    if (studentName.length < 3) {
+      return { ok: false, field: 'studentName', message: 'اكتب اسم الطالب أو الطالبة (3 أحرف على الأقل).' };
+    }
+    if (studentName.length > LIMITS.studentName) {
+      return { ok: false, field: 'studentName', message: 'اسم الطالب طويل جدًا.' };
+    }
+    if (grade.length > LIMITS.grade) {
+      return { ok: false, field: 'grade', message: 'اسم الصف طويل جدًا.' };
+    }
+    if (rawContact && !isValidPhone(contact)) {
+      return { ok: false, field: 'contact', message: 'رقم التواصل غير صحيح. اكتب الأرقام فقط (7 إلى 15 رقمًا).' };
+    }
+    if (notes.length > LIMITS.notes) {
+      return { ok: false, field: 'notes', message: 'الملاحظات طويلة جدًا (الحد ' + LIMITS.notes + ' حرفًا).' };
+    }
+    const duplicate = data.participations.some((p) => (
+      p.schoolId === schoolId &&
+      p.challengeId === challengeId &&
+      normalize(p.studentName) === normalize(studentName) &&
+      p.status !== 'rejected'
+    ));
+    if (duplicate) {
+      return { ok: false, field: 'studentName', message: 'يوجد طلب مسجل بهذا الاسم لنفس المسابقة.' };
+    }
 
     const item = {
       id: uid('pt'),
       schoolId: schoolId,
       challengeId: challengeId,
       studentName: studentName,
-      grade: String(input.grade || '').trim(),
-      contact: String(input.contact || '').trim(),
-      notes: String(input.notes || '').trim(),
+      grade: grade,
+      contact: rawContact ? contact : '',
+      notes: notes,
       status: 'pending',
       pointsAwarded: 0,
       createdAt: new Date().toISOString()
@@ -350,6 +530,7 @@ window.MT = (function () {
   function rejectParticipation(id) {
     const item = participationById(id);
     if (!item) return { ok: false, message: 'المشاركة غير موجودة.' };
+    if (item.status === 'rejected') return { ok: false, message: 'المشاركة مرفوضة مسبقًا.' };
     item.status = 'rejected';
     item.pointsAwarded = 0;
     item.reviewedAt = new Date().toISOString();
@@ -363,6 +544,42 @@ window.MT = (function () {
     if (db.participations.length === before) return { ok: false, message: 'المشاركة غير موجودة.' };
     notify('participation:removed', { id: id });
     return { ok: true };
+  }
+
+  /* --------------------- نسخ احتياطي واستيراد واستعادة --------------------- */
+  function exportData() {
+    const data = load();
+    return JSON.stringify({
+      app: 'مدرستي تتنافس',
+      exportedAt: new Date().toISOString(),
+      data: {
+        version: data.version,
+        organizer: data.organizer,
+        schools: data.schools,
+        challenges: data.challenges,
+        participations: data.participations,
+        pointsRules: data.pointsRules
+      }
+    }, null, 2);
+  }
+
+  function importData(text) {
+    let parsed;
+    try {
+      parsed = JSON.parse(String(text || ''));
+    } catch (err) {
+      return { ok: false, message: 'الملف ليس بصيغة JSON صحيحة.' };
+    }
+    const source = parsed && parsed.data ? parsed.data : parsed;
+    if (!source || typeof source !== 'object' ||
+        !Array.isArray(source.schools) || !Array.isArray(source.participations)) {
+      return { ok: false, message: 'الملف لا يحتوي بيانات منصة صحيحة.' };
+    }
+    const clean = sanitize(source);
+    if (!clean) return { ok: false, message: 'الملف لا يحتوي بيانات منصة صحيحة.' };
+    db = clean;
+    notify('data:imported', null);
+    return { ok: true, message: 'تم استيراد البيانات بنجاح.' };
   }
 
   function reset() {
@@ -416,6 +633,8 @@ window.MT = (function () {
   return {
     TRACKS: TRACKS,
     STATUS_LABELS: STATUS_LABELS,
+    ADMIN_PIN: ADMIN_PIN,
+    LIMITS: LIMITS,
     schools: schools,
     schoolById: schoolById,
     challenges: challenges,
@@ -430,15 +649,20 @@ window.MT = (function () {
     stats: stats,
     trackCounts: trackCounts,
     upcoming: upcoming,
+    isChallengeExpired: isChallengeExpired,
     findSchoolByName: findSchoolByName,
     addSchool: addSchool,
     addParticipation: addParticipation,
     approveParticipation: approveParticipation,
     rejectParticipation: rejectParticipation,
     removeParticipation: removeParticipation,
+    exportData: exportData,
+    importData: importData,
     reset: reset,
     subscribe: subscribe,
     normalize: normalize,
+    normalizePhone: normalizePhone,
+    isValidPhone: isValidPhone,
     formatDate: formatDate,
     daysLeft: daysLeft,
     daysLeftLabel: daysLeftLabel
