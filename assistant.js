@@ -116,7 +116,7 @@
     '  <div class="asst-body" id="asstBody" aria-live="polite"></div>',
     '  <div class="asst-chips" id="asstChips"></div>',
     '  <form class="asst-form" id="asstForm">',
-    '    <input id="asstInput" type="text" autocomplete="off" placeholder="اسألني عن المسابقات أو النقاط…" aria-label="سؤالك لرفيق" />',
+    '    <input id="asstInput" type="text" autocomplete="off" maxlength="300" placeholder="اسألني عن المسابقات أو النقاط…" aria-label="سؤالك لرفيق" />',
     '    <button type="submit">إرسال</button>',
     '  </form>',
     '</div>',
@@ -417,7 +417,7 @@
 
   /* ------------------------------ إرسال السؤال ------------------------------ */
   function ask(text) {
-    const clean = String(text || '').trim();
+    const clean = String(text || '').trim().slice(0, 300);
     if (!clean) return;
     addMessage('user', clean);
     botReply(answer(clean));

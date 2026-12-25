@@ -14,10 +14,10 @@
     adminCampaignStatus: 'all',
     adminTab: 'participations',
     adminUnlocked: false,
-    campaignImages: []
+    campaignImages: [],
+    imagesBusy: false
   };
 
-  const UNLOCK_KEY = 'mt_admin_unlocked';
   const SCHOOL_KEY = 'mt_school_session';
   const MAX_IMAGE_FILE = 8 * 1024 * 1024;
 
@@ -225,8 +225,13 @@
     const adminPanel = el('loginAdminPanel');
     if (schoolPanel) schoolPanel.hidden = target !== 'school';
     if (adminPanel) adminPanel.hidden = target !== 'admin';
-    const pinError = el('adminPinError');
-    if (pinError) { pinError.hidden = true; pinError.textContent = ''; }
+    if (target === 'admin') {
+      syncPinLockUI();
+    } else {
+      stopPinTimer();
+      const pinError = el('adminPinError');
+      if (pinError) { pinError.hidden = true; pinError.textContent = ''; }
+    }
   }
 
   function openLoginModal(tab) {
@@ -237,6 +242,7 @@
     modal.hidden = false;
     document.body.classList.add('modal-open');
     setLoginTab(tab);
+    syncPinLockUI();
     const focusTarget = tab === 'admin'
       ? el('adminPin')
       : (sessionSchool() ? el('modalSchoolLogout') : el('schoolLoginSelect'));
@@ -251,8 +257,88 @@
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     clearErrors(el('schoolForm'));
+    stopPinTimer();
+    const pin = el('adminPin');
+    if (pin) pin.value = '';
+    const pinError = el('adminPinError');
+    if (pinError) { pinError.hidden = true; pinError.textContent = ''; }
     setLoginTab('school');
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  // حصر التركيز داخل نافذة الدخول عند استخدام Tab
+  function trapModalFocus(event) {
+    if (event.key !== 'Tab') return;
+    const modal = el('loginModal');
+    if (!modal || modal.hidden) return;
+    const card = modal.querySelector('.modal-card');
+    if (!card) return;
+    const nodes = Array.prototype.filter.call(
+      card.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      (node) => node.offsetParent !== null
+    );
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  /* -------------------------- قفل محاولات رمز المشرف -------------------------- */
+  let pinTimer = null;
+  let pinCountdown = 0;
+
+  function stopPinTimer() {
+    if (pinTimer) {
+      clearInterval(pinTimer);
+      pinTimer = null;
+    }
+  }
+
+  function setPinLocked(seconds) {
+    const input = el('adminPin');
+    const button = el('adminPinSubmit');
+    const error = el('adminPinError');
+    stopPinTimer();
+    pinCountdown = seconds > 0 ? seconds : 0;
+
+    const paint = () => {
+      if (pinCountdown > 0) {
+        if (input) input.disabled = true;
+        if (button) button.disabled = true;
+        if (error) {
+          error.hidden = false;
+          error.textContent = 'محاولات كثيرة خاطئة. أعد المحاولة بعد ' + pinCountdown + ' ثانية.';
+        }
+        return;
+      }
+      if (input) input.disabled = false;
+      if (button) button.disabled = false;
+      stopPinTimer();
+      if (error && /أعد المحاولة بعد/.test(error.textContent || '')) {
+        error.hidden = true;
+        error.textContent = '';
+      }
+      if (input) input.focus({ preventScroll: true });
+    };
+
+    paint();
+    if (pinCountdown > 0) {
+      pinTimer = setInterval(() => {
+        pinCountdown -= 1;
+        paint();
+      }, 1000);
+    }
+  }
+
+  function syncPinLockUI() {
+    const left = MT.pinLockRemaining();
+    if (left > 0) setPinLocked(left);
   }
 
   /* ----------------------------- إحصائيات الهيرو ----------------------------- */
@@ -552,20 +638,36 @@
     if (files.length > remaining) toast('يمكن إضافة ' + max + ' صور كحد أقصى للحملة.');
     const picked = files.slice(0, remaining);
     const accepted = [];
-    for (let i = 0; i < picked.length; i++) {
-      const file = picked[i];
-      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
-        toast('صيغة غير مدعومة: ' + file.name + ' (المسموح PNG أو JPG أو WebP).');
-        continue;
+    const submitBtn = el('campaignSubmit');
+    state.imagesBusy = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.textContent = 'جاري تجهيز الصور…';
+    }
+    try {
+      for (let i = 0; i < picked.length; i++) {
+        const file = picked[i];
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+          toast('صيغة غير مدعومة: ' + file.name + ' (المسموح PNG أو JPG أو WebP).');
+          continue;
+        }
+        if (file.size > MAX_IMAGE_FILE) {
+          toast('الصورة كبيرة جدًا (الحد 8 ميجابايت): ' + file.name);
+          continue;
+        }
+        try {
+          accepted.push(await compressImage(file));
+        } catch (err) {
+          toast('تعذّر قراءة الصورة: ' + file.name);
+        }
       }
-      if (file.size > MAX_IMAGE_FILE) {
-        toast('الصورة كبيرة جدًا (الحد 8 ميجابايت): ' + file.name);
-        continue;
-      }
-      try {
-        accepted.push(await compressImage(file));
-      } catch (err) {
-        toast('تعذّر قراءة الصورة: ' + file.name);
+    } finally {
+      state.imagesBusy = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitBtn.textContent = 'إرسال الحملة للمشرف';
       }
     }
     state.campaignImages = state.campaignImages.concat(accepted).slice(0, max);
@@ -588,6 +690,11 @@
     event.preventDefault();
     const form = event.target;
     clearErrors(form);
+
+    if (state.imagesBusy) {
+      toast('انتظر حتى ينتهي تجهيز الصور.');
+      return;
+    }
 
     const school = sessionSchool();
     if (!school) {
@@ -664,15 +771,25 @@
   }
 
   /* ------------------------------- المشرف ------------------------------- */
-  function readUnlocked() {
-    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (err) { return false; }
+  function hidePinPanel() {
+    const panel = el('adminPinPanel');
+    if (panel) panel.hidden = true;
+    const form = el('adminPinForm');
+    if (form) {
+      form.reset();
+      clearErrors(form);
+    }
   }
 
-  function writeUnlocked(value) {
-    try {
-      if (value) sessionStorage.setItem(UNLOCK_KEY, '1');
-      else sessionStorage.removeItem(UNLOCK_KEY);
-    } catch (err) { /* التخزين قد يكون معطلًا */ }
+  function afterAdminAction(result, okMessage) {
+    if (!MT.hasAdminSession()) {
+      state.adminUnlocked = false;
+      hidePinPanel();
+      renderAdminGate();
+      toast('انتهت جلسة المشرف. أعد إدخال الرمز من زر «دخول».');
+      return;
+    }
+    toast(result.ok ? okMessage : result.message);
   }
 
   function statusPill(status) {
@@ -801,24 +918,27 @@
   }
 
   function unlockAdmin(fromModal) {
-    state.adminUnlocked = true;
-    writeUnlocked(true);
+    state.adminUnlocked = MT.hasAdminSession();
+    if (!state.adminUnlocked) {
+      toast('انتهت جلسة المشرف. أعد إدخال الرمز.');
+      return;
+    }
     const pin = el('adminPin');
     if (pin) pin.value = '';
     renderAdminGate();
     if (fromModal) closeLoginModal();
-    if (!state.adminUnlocked) return;
     const section = el('admin');
     if (section && fromModal) {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
       flash(section);
     }
-    toast('تم فتح لوحة المشرف لهذه الجلسة.');
+    toast('تم فتح لوحة المشرف لهذه الجلسة (تنتهي تلقائيًا بعد 8 ساعات).');
   }
 
   function lockAdmin() {
     state.adminUnlocked = false;
-    writeUnlocked(false);
+    MT.clearAdminSession();
+    hidePinPanel();
     renderAdminGate();
     toast('تم قفل لوحة المشرف.');
   }
@@ -866,6 +986,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeLoginModal();
+      trapModalFocus(event);
     });
     document.querySelectorAll('[data-login-tab]').forEach((btn) => {
       btn.addEventListener('click', () => setLoginTab(btn.dataset.loginTab));
@@ -961,18 +1082,15 @@
       const remove = event.target.closest('[data-remove]');
 
       if (approve) {
-        const res = MT.approveParticipation(approve.dataset.approve);
-        toast(res.ok ? 'تم اعتماد المشاركة وإضافة النقاط.' : res.message);
+        afterAdminAction(MT.approveParticipation(approve.dataset.approve), 'تم اعتماد المشاركة وإضافة النقاط.');
         return;
       }
       if (reject) {
-        const res = MT.rejectParticipation(reject.dataset.reject);
-        toast(res.ok ? 'تم رفض المشاركة.' : res.message);
+        afterAdminAction(MT.rejectParticipation(reject.dataset.reject), 'تم رفض المشاركة.');
         return;
       }
       if (remove) {
-        const res = MT.removeParticipation(remove.dataset.remove);
-        toast(res.ok ? 'تم حذف الطلب.' : res.message);
+        afterAdminAction(MT.removeParticipation(remove.dataset.remove), 'تم حذف الطلب.');
       }
     });
 
@@ -985,35 +1103,32 @@
         const remove = event.target.closest('[data-campaign-remove]');
 
         if (approve) {
-          const res = MT.approveCampaign(approve.dataset.campaignApprove);
-          toast(res.ok ? 'تم اعتماد الحملة ونشرها في المعرض.' : res.message);
+          afterAdminAction(MT.approveCampaign(approve.dataset.campaignApprove), 'تم اعتماد الحملة ونشرها في المعرض.');
           return;
         }
         if (reject) {
-          const res = MT.rejectCampaign(reject.dataset.campaignReject);
-          toast(res.ok ? 'تم رفض الحملة.' : res.message);
+          afterAdminAction(MT.rejectCampaign(reject.dataset.campaignReject), 'تم رفض الحملة.');
           return;
         }
         if (remove) {
-          const res = MT.removeCampaign(remove.dataset.campaignRemove);
-          toast(res.ok ? 'تم حذف الحملة.' : res.message);
+          afterAdminAction(MT.removeCampaign(remove.dataset.campaignRemove), 'تم حذف الحملة.');
         }
       });
     }
 
-    // دخول المشرف بالرمز
+    // دخول المشرف بالرمز (تحقق مشفّر + حد للمحاولات + قفل مؤقت)
     const lockForm = el('adminLockForm');
     if (lockForm) {
       lockForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const input = el('adminPin');
         const error = el('adminPinError');
-        setLockError(false);
+        const value = String(input ? input.value : '').trim();
 
-        function setLockError(show) {
+        function setLockError(show, message) {
           if (error) {
             error.hidden = !show;
-            error.textContent = show ? 'رمز المشرف غير صحيح.' : '';
+            error.textContent = show ? (message || 'رمز المشرف غير صحيح.') : '';
           }
           const card = document.querySelector('#loginModal .modal-card');
           if (show && card) {
@@ -1024,22 +1139,78 @@
           if (input) {
             if (show) input.setAttribute('aria-invalid', 'true');
             else input.removeAttribute('aria-invalid');
-            if (show) {
-              input.value = '';
-              input.focus();
-            }
           }
         }
 
-        const value = String(input ? input.value : '').trim();
-        if (value && value === String(MT.ADMIN_PIN)) {
-          unlockAdmin(true);
-        } else if (value) {
-          setLockError(true);
-        } else {
+        if (!value) {
           toast('أدخل رمز المشرف.');
           if (input) input.focus();
+          return;
         }
+
+        const result = MT.verifyAdminPin(value);
+        if (input) input.value = '';
+        if (result.ok) {
+          setLockError(false);
+          unlockAdmin(true);
+          return;
+        }
+        setLockError(true, result.message);
+        if (result.locked) {
+          setPinLocked(result.waitSeconds);
+        } else if (input) {
+          input.focus();
+        }
+      });
+    }
+
+    // تغيير رمز المشرف من داخل اللوحة
+    const changePinBtn = el('adminChangePin');
+    const pinPanel = el('adminPinPanel');
+    if (changePinBtn && pinPanel) {
+      changePinBtn.addEventListener('click', () => {
+        if (!state.adminUnlocked) return;
+        pinPanel.hidden = !pinPanel.hidden;
+        if (pinPanel.hidden) {
+          hidePinPanel();
+        } else {
+          const first = el('currentAdminPin');
+          if (first) first.focus();
+        }
+      });
+    }
+    const pinCancel = el('adminPinCancel');
+    if (pinCancel) pinCancel.addEventListener('click', hidePinPanel);
+    const pinForm = el('adminPinForm');
+    if (pinForm) {
+      pinForm.addEventListener('input', (event) => {
+        if (event.target && event.target.id) fieldError(event.target.id, '');
+      });
+      pinForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearErrors(pinForm);
+        if (!state.adminUnlocked || !MT.hasAdminSession()) {
+          lockAdmin();
+          return;
+        }
+        const current = el('currentAdminPin') ? el('currentAdminPin').value : '';
+        const next = el('newAdminPin') ? el('newAdminPin').value : '';
+        const confirm = el('confirmAdminPin') ? el('confirmAdminPin').value : '';
+        if (!current) return showFormError('currentAdminPin', 'اكتب الرمز الحالي.');
+        const nextDigits = MT.normalizePhone(next);
+        if (nextDigits.length < MT.ADMIN_PIN_NEW_MIN || nextDigits.length > MT.ADMIN_PIN_MAX) {
+          return showFormError('newAdminPin', 'الرمز الجديد يجب أن يكون من ' + MT.ADMIN_PIN_NEW_MIN + ' إلى ' + MT.ADMIN_PIN_MAX + ' رقمًا.');
+        }
+        if (nextDigits !== MT.normalizePhone(confirm)) {
+          return showFormError('confirmAdminPin', 'الرمزان الجديدان غير متطابقين.');
+        }
+        const res = MT.changeAdminPin(current, next);
+        if (!res.ok) {
+          showFormError(res.field || null, res.message);
+          return;
+        }
+        hidePinPanel();
+        toast(res.message);
       });
     }
 
@@ -1110,6 +1281,7 @@
   }
 
   function renderAll() {
+    state.adminUnlocked = MT.hasAdminSession();
     renderStats();
     renderChallenges();
     renderLeaderboard();
@@ -1125,7 +1297,7 @@
   function init() {
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
-    state.adminUnlocked = readUnlocked();
+    state.adminUnlocked = MT.hasAdminSession();
     fillCampaignTypes();
     bindEvents();
     renderAll();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي</title>
   <meta name="description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
   <meta name="theme-color" content="#071820" />
@@ -34,8 +34,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="theme-init.js"></script>
-  <link rel="stylesheet" href="styles.css?v=24" />
-  <link rel="stylesheet" href="night.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="night.css?v=22" />
 </head>
 <body>
   <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
@@ -298,7 +298,7 @@
             <div class="img-previews" id="campaignPreviews"></div>
           </div>
           <div class="form-group full form-actions">
-            <button class="btn btn-primary" type="submit">إرسال الحملة للمشرف</button>
+            <button class="btn btn-primary" type="submit" id="campaignSubmit">إرسال الحملة للمشرف</button>
             <button class="btn btn-outline" type="reset" id="campaignReset">مسح الحقول</button>
           </div>
         </form>
@@ -422,12 +422,35 @@
         <div class="admin-toolbar">
           <span class="status-pill status-approved">لوحة المشرف مفتوحة لهذه الجلسة</span>
           <div class="admin-actions">
+            <button id="adminChangePin" class="btn btn-outline btn-sm" type="button">تغيير الرمز</button>
             <button id="adminExport" class="btn btn-outline btn-sm" type="button">نسخة احتياطية</button>
             <label class="btn btn-outline btn-sm" for="adminImport">استيراد نسخة</label>
             <input id="adminImport" type="file" accept="application/json,.json" hidden />
             <button id="adminReset" class="btn btn-outline btn-sm" type="button">استعادة الافتراضي</button>
             <button id="adminLogout" class="btn btn-secondary btn-sm" type="button">قفل</button>
           </div>
+        </div>
+        <div id="adminPinPanel" class="pin-panel" hidden>
+          <h4 class="panel-title">تغيير رمز المشرف</h4>
+          <p class="section-sub">الرمز الجديد من 6 إلى 12 رقمًا. يُحفظ مشفّرًا في هذا المتصفح، وتُجدَّد جلسة المشرف تلقائيًا بعد التغيير.</p>
+          <form id="adminPinForm" class="form-grid" novalidate autocomplete="off">
+            <div class="form-group">
+              <label for="currentAdminPin">الرمز الحالي</label>
+              <input id="currentAdminPin" class="form-control" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" dir="ltr" />
+            </div>
+            <div class="form-group">
+              <label for="newAdminPin">الرمز الجديد</label>
+              <input id="newAdminPin" class="form-control" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" dir="ltr" />
+            </div>
+            <div class="form-group">
+              <label for="confirmAdminPin">تأكيد الرمز الجديد</label>
+              <input id="confirmAdminPin" class="form-control" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" dir="ltr" />
+            </div>
+            <div class="form-group full form-actions">
+              <button class="btn btn-secondary btn-sm" type="submit">حفظ الرمز</button>
+              <button class="btn btn-outline btn-sm" type="button" id="adminPinCancel">إلغاء</button>
+            </div>
+          </form>
         </div>
         <div class="admin-box">
           كل اعتماد لمشاركة يضيف نقاط المسابقة تلقائياً إلى مدرسة المشارك، والرفض لا يضيف أي نقاط.
@@ -544,7 +567,7 @@
         <form id="adminLockForm" class="admin-lock-form" novalidate>
           <label class="sr-only" for="adminPin">رمز المشرف</label>
           <input id="adminPin" class="form-control" type="password" inputmode="numeric" autocomplete="off" placeholder="رمز المشرف" maxlength="12" required />
-          <button class="btn btn-primary" type="submit">دخول المشرف</button>
+          <button class="btn btn-primary" type="submit" id="adminPinSubmit">دخول المشرف</button>
         </form>
         <small class="field-error" id="adminPinError" role="alert" hidden></small>
       </div>
@@ -553,9 +576,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=21"></script>
-  <script src="app.js?v=22"></script>
-  <script src="assistant.js?v=21"></script>
+  <script src="data.js?v=22"></script>
+  <script src="app.js?v=23"></script>
+  <script src="assistant.js?v=22"></script>
   <script src="effects.js?v=21"></script>
   <script src="night.js?v=21"></script>
 </body>

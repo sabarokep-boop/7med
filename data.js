@@ -22,9 +22,24 @@ window.MT = (function () {
   // اسم المؤسسين المعتمد (يُفرض دائمًا مهما كان المحفوظ قديمًا)
   const FOUNDERS = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
 
-  // رمز قفل لوحة الإدارة (قفل خفيف ضد العبث العابر — ليس حماية أمنية حقيقية)
-  // غيّره من هنا عند الحاجة: أرقام من 4 إلى 12 خانة.
-  const ADMIN_PIN = '2026';
+  // حماية لوحة المشرف (على مستوى المتصفح):
+  // - لا يوجد رمز مكتوب كنص صريح؛ يُحفظ hash مع salt، والافتراضي هو الرمز السابق نفسه.
+  // - 5 محاولات خاطئة = قفل مؤقت 60 ثانية.
+  // - الجلسة تنتهي تلقائيًا بعد 8 ساعات، ويمكن للمشرف تغيير الرمز من لوحة المشرف.
+  // ملاحظة: الواجهة ثابتة بلا خادم، لذا الحماية الحقيقية للبيانات تحتاج ربط SQL.
+  const ADMIN_AUTH_KEY = 'mt_admin_auth';
+  const ADMIN_GUARD_KEY = 'mt_admin_guard';
+  const ADMIN_SESSION_KEY = 'mt_admin_session';
+  const ADMIN_DEFAULT_AUTH = { salt: 'mt-admin-v1', hash: 'a9a1faeea8c3df90255ee9b11b08687a7225d6aee0b98fb74bff10c8474610c7' };
+  const ADMIN_MAX_FAILS = 5;
+  const ADMIN_LOCK_MS = 60000;
+  const ADMIN_SESSION_MS = 8 * 3600 * 1000;
+  const ADMIN_PIN_MIN = 4;
+  const ADMIN_PIN_MAX = 12;
+  const ADMIN_PIN_NEW_MIN = 6;
+
+  // حدود أمان لمنع ملف مستورد ضخم من تجميد الصفحة
+  const MAX_ITEMS = { schools: 300, participations: 5000, campaigns: 500 };
 
   const LIMITS = {
     schoolName: 80,
@@ -196,8 +211,9 @@ window.MT = (function () {
 
   /* --------------------------- مساعدات النصوص --------------------------- */
   function cleanText(value, max) {
+    // إزالة محارف التحكم والمحارف الخفية (اتجاه النص وعرض صفر) لمنع التلاعب بالنص
     const text = String(value == null ? '' : value)
-      .replace(/[\u0000-\u001F\u007F]/g, ' ')
+      .replace(/[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
     if (typeof max === 'number' && max > 0) return text.slice(0, max + 1);
@@ -213,6 +229,27 @@ window.MT = (function () {
   // يحوّل الرقم إلى أرقام لاتينية فقط (بدون مسافات أو رموز)
   function normalizePhone(value) {
     return toLatinDigits(value).replace(/[^\d]/g, '');
+  }
+
+  // عدد الحروف الفعلية (عربي/لاتيني) لرفض الأسماء المكوّنة من أرقام أو رموز فقط
+  function letterCount(text) {
+    const matches = String(text == null ? '' : text).match(/[A-Za-z\u0621-\u064A\u066E-\u06D3]/g);
+    return matches ? matches.length : 0;
+  }
+
+  // تاريخ حقيقي بصيغة YYYY-MM-DD ضمن نطاق معقول
+  function isValidDateString(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+    const parts = String(value).split('-').map(Number);
+    if (parts[0] < 2000 || parts[0] > 2100) return false;
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2];
+  }
+
+  function clampInt(value, min, max, fallback) {
+    const n = parseInt(toLatinDigits(value), 10);
+    if (!isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
   }
 
   function isValidPhone(digits) {
@@ -239,9 +276,9 @@ window.MT = (function () {
     const seenNames = {};
     out.schools = [];
     (Array.isArray(raw.schools) ? raw.schools : []).forEach((s) => {
-      if (!s || typeof s !== 'object') return;
+      if (!s || typeof s !== 'object' || out.schools.length >= MAX_ITEMS.schools) return;
       const name = cleanText(s.name, LIMITS.schoolName);
-      if (name.length < 2) return;
+      if (name.length < 2 || letterCount(name) < 2) return;
       const key = normalize(name);
       if (seenNames[key]) return;
       let id = cleanText(s.id, 40) || uid('sc');
@@ -269,10 +306,10 @@ window.MT = (function () {
     const seenP = {};
     out.participations = [];
     (Array.isArray(raw.participations) ? raw.participations : []).forEach((p) => {
-      if (!p || typeof p !== 'object') return;
+      if (!p || typeof p !== 'object' || out.participations.length >= MAX_ITEMS.participations) return;
       if (!schoolIds[p.schoolId] || !challengeByIdMap[p.challengeId]) return;
       const studentName = cleanText(p.studentName, LIMITS.studentName);
-      if (studentName.length < 2) return;
+      if (studentName.length < 2 || letterCount(studentName) < 2) return;
       let id = cleanText(p.id, 40) || uid('pt');
       if (seenP[id]) id = uid('pt');
       seenP[id] = true;
@@ -299,15 +336,16 @@ window.MT = (function () {
     const seenC = {};
     out.campaigns = [];
     (Array.isArray(raw.campaigns) ? raw.campaigns : []).forEach((c) => {
-      if (!c || typeof c !== 'object') return;
+      if (!c || typeof c !== 'object' || out.campaigns.length >= MAX_ITEMS.campaigns) return;
       if (!schoolIds[c.schoolId]) return;
       const title = cleanText(c.title, LIMITS.campaignTitle);
-      if (title.length < 2) return;
+      if (title.length < 2 || letterCount(title) < 2) return;
       let id = cleanText(c.id, 40) || uid('cp');
       if (seenC[id]) id = uid('cp');
       seenC[id] = true;
       const status = STATUS_LABELS[c.status] ? c.status : 'pending';
       const type = cleanText(c.activityType, 40);
+      const campDate = cleanText(c.date, 10);
       const item = {
         id: id,
         schoolId: c.schoolId,
@@ -315,7 +353,7 @@ window.MT = (function () {
         activityType: ACTIVITY_TYPES.indexOf(type) !== -1 ? type : 'عمل تطوعي آخر',
         description: cleanText(c.description, LIMITS.campaignDescription),
         location: cleanText(c.location, LIMITS.campaignLocation),
-        date: cleanText(c.date, 10),
+        date: isValidDateString(campDate) ? campDate : '',
         participants: Math.max(0, Math.min(9999, parseInt(toLatinDigits(c.participants), 10) || 0)),
         images: (Array.isArray(c.images) ? c.images : []).filter(isSafeImage).slice(0, LIMITS.campaignImages),
         status: status,
@@ -363,6 +401,241 @@ window.MT = (function () {
       console.warn('[MT] تعذّر حفظ البيانات محليًا.', err);
       return false;
     }
+  }
+
+  /* ---------------------- حماية لوحة المشرف (رمز مشفّر) ---------------------- */
+  // SHA-256 متزامن (بدون Web Crypto) ليعمل في كل المتصفحات وحتى بدون HTTPS.
+  function sha256hex(text) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const str = String(text == null ? '' : text);
+    const bytes = [];
+    for (let i = 0; i < str.length; i++) {
+      let code = str.charCodeAt(i);
+      if (code < 0x80) {
+        bytes.push(code);
+      } else if (code < 0x800) {
+        bytes.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+      } else if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) {
+        const low = str.charCodeAt(++i);
+        code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
+        bytes.push(0xF0 | (code >> 18), 0x80 | ((code >> 12) & 0x3F), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      } else {
+        bytes.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      }
+    }
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0, (bitLen >>> 24) & 0xFF, (bitLen >>> 16) & 0xFF, (bitLen >>> 8) & 0xFF, bitLen & 0xFF);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Array(64);
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  function randomHex(count) {
+    const bytes = new Uint8Array(count);
+    try {
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else throw new Error('no crypto');
+    } catch (err) {
+      for (let i = 0; i < count; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, (b) => (b < 16 ? '0' : '') + b.toString(16)).join('');
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function safeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function isAuthRecord(value) {
+    return !!value && typeof value === 'object' &&
+      typeof value.salt === 'string' && /^[a-z0-9-]{1,64}$/i.test(value.salt) &&
+      typeof value.hash === 'string' && /^[0-9a-f]{64}$/.test(value.hash);
+  }
+
+  function hashPin(auth, pin) {
+    return sha256hex(auth.salt + ':' + String(pin == null ? '' : pin));
+  }
+
+  let authMem = null;
+
+  function adminAuth() {
+    if (authMem) return authMem;
+    const stored = readJSON(ADMIN_AUTH_KEY, null);
+    if (isAuthRecord(stored)) {
+      authMem = { salt: stored.salt, hash: stored.hash };
+      return authMem;
+    }
+    authMem = { salt: ADMIN_DEFAULT_AUTH.salt, hash: ADMIN_DEFAULT_AUTH.hash };
+    writeJSON(ADMIN_AUTH_KEY, authMem);
+    return authMem;
+  }
+
+  function readGuard() {
+    const g = readJSON(ADMIN_GUARD_KEY, null);
+    if (!g) return { fails: 0, lockUntil: 0 };
+    return {
+      fails: clampInt(g.fails, 0, ADMIN_MAX_FAILS, 0),
+      lockUntil: clampInt(g.lockUntil, 0, Date.now() + ADMIN_LOCK_MS, 0)
+    };
+  }
+
+  function writeGuard(guard) {
+    writeJSON(ADMIN_GUARD_KEY, { fails: guard.fails, lockUntil: guard.lockUntil });
+  }
+
+  function pinLockRemaining() {
+    const guard = readGuard();
+    const left = guard.lockUntil - Date.now();
+    return left > 0 ? Math.ceil(left / 1000) : 0;
+  }
+
+  function sessionToken(exp) {
+    const auth = adminAuth();
+    return sha256hex(auth.hash + ':session:' + exp + ':' + auth.salt);
+  }
+
+  function clearAdminSession() {
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (err) { /* التخزين معطل */ }
+  }
+
+  function createAdminSession() {
+    const exp = Date.now() + ADMIN_SESSION_MS;
+    const session = { exp: exp, token: sessionToken(exp) };
+    try { sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session)); } catch (err) { /* التخزين معطل */ }
+    return session;
+  }
+
+  function hasAdminSession() {
+    try {
+      const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+      if (!raw) return false;
+      const session = JSON.parse(raw);
+      const ok = !!session && typeof session.exp === 'number' && typeof session.token === 'string' &&
+        session.exp > Date.now() && session.exp <= Date.now() + ADMIN_SESSION_MS + 60000 &&
+        safeEqual(session.token, sessionToken(session.exp));
+      if (!ok) clearAdminSession();
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // التحقق من رمز المشرف مع حد للمحاولات وقفل مؤقت
+  function verifyAdminPin(pin) {
+    const guard = readGuard();
+    const now = Date.now();
+    const left = guard.lockUntil - now;
+    if (left > 0) {
+      return { ok: false, locked: true, waitSeconds: Math.ceil(left / 1000),
+        message: 'محاولات كثيرة خاطئة. أعد المحاولة بعد ' + Math.ceil(left / 1000) + ' ثانية.' };
+    }
+    if (guard.lockUntil) { guard.fails = 0; guard.lockUntil = 0; }
+
+    const value = normalizePhone(pin);
+    const auth = adminAuth();
+    if (value.length >= ADMIN_PIN_MIN && value.length <= ADMIN_PIN_MAX && safeEqual(hashPin(auth, value), auth.hash)) {
+      writeGuard({ fails: 0, lockUntil: 0 });
+      createAdminSession();
+      return { ok: true };
+    }
+
+    guard.fails += 1;
+    if (guard.fails >= ADMIN_MAX_FAILS) {
+      writeGuard({ fails: 0, lockUntil: now + ADMIN_LOCK_MS });
+      return { ok: false, locked: true, waitSeconds: Math.ceil(ADMIN_LOCK_MS / 1000),
+        message: 'محاولات كثيرة خاطئة. أعد المحاولة بعد ' + Math.ceil(ADMIN_LOCK_MS / 1000) + ' ثانية.' };
+    }
+    writeGuard(guard);
+    return { ok: false, locked: false, remaining: ADMIN_MAX_FAILS - guard.fails,
+      message: 'رمز المشرف غير صحيح. المحاولات المتبقية: ' + (ADMIN_MAX_FAILS - guard.fails) + '.' };
+  }
+
+  // تغيير رمز المشرف من داخل اللوحة المفتوحة
+  function changeAdminPin(currentPin, nextPin) {
+    if (!hasAdminSession()) return { ok: false, message: 'لوحة المشرف مقفلة. أدخل الرمز أولًا.' };
+    const auth = adminAuth();
+    const current = normalizePhone(currentPin);
+    const next = normalizePhone(nextPin);
+    if (!current || !safeEqual(hashPin(auth, current), auth.hash)) {
+      return { ok: false, field: 'currentAdminPin', message: 'الرمز الحالي غير صحيح.' };
+    }
+    if (next.length < ADMIN_PIN_NEW_MIN || next.length > ADMIN_PIN_MAX) {
+      return { ok: false, field: 'newAdminPin',
+        message: 'الرمز الجديد يجب أن يكون من ' + ADMIN_PIN_NEW_MIN + ' إلى ' + ADMIN_PIN_MAX + ' رقمًا.' };
+    }
+    if (next === current) {
+      return { ok: false, field: 'newAdminPin', message: 'اختر رمزًا مختلفًا عن الرمز الحالي.' };
+    }
+    const nextAuth = { salt: randomHex(16), hash: '' };
+    nextAuth.hash = sha256hex(nextAuth.salt + ':' + next);
+    if (!writeJSON(ADMIN_AUTH_KEY, nextAuth)) {
+      return { ok: false, field: 'newAdminPin', message: 'تعذّر حفظ الرمز الجديد على هذا المتصفح.' };
+    }
+    authMem = nextAuth;
+    writeGuard({ fails: 0, lockUntil: 0 });
+    createAdminSession();
+    return { ok: true, message: 'تم تغيير رمز المشرف.' };
+  }
+
+  function requireAdmin() {
+    return { ok: false, message: 'لوحة المشرف مقفلة. أدخل رمز المشرف أولًا.' };
   }
 
   function notify(type, payload) {
@@ -509,8 +782,8 @@ window.MT = (function () {
     const rawPhone = cleanText(src.phone);
     const phone = normalizePhone(rawPhone);
 
-    if (name.length < 3) {
-      return { ok: false, field: 'name', message: 'اسم المدرسة قصير جدًا (3 أحرف على الأقل).' };
+    if (name.length < 3 || letterCount(name) < 2) {
+      return { ok: false, field: 'name', message: 'اكتب اسم المدرسة حروفًا (3 أحرف على الأقل).' };
     }
     if (name.length > LIMITS.schoolName) {
       return { ok: false, field: 'name', message: 'اسم المدرسة طويل جدًا (الحد ' + LIMITS.schoolName + ' حرفًا).' };
@@ -559,8 +832,8 @@ window.MT = (function () {
     if (isChallengeExpired(challenge)) {
       return { ok: false, field: 'challengeId', message: 'انتهى موعد هذه المسابقة، اختر مسابقة أخرى.' };
     }
-    if (studentName.length < 3) {
-      return { ok: false, field: 'studentName', message: 'اكتب اسم الطالب أو الطالبة (3 أحرف على الأقل).' };
+    if (studentName.length < 3 || letterCount(studentName) < 2) {
+      return { ok: false, field: 'studentName', message: 'اكتب اسم الطالب أو الطالبة حروفًا (3 أحرف على الأقل).' };
     }
     if (studentName.length > LIMITS.studentName) {
       return { ok: false, field: 'studentName', message: 'اسم الطالب طويل جدًا.' };
@@ -602,6 +875,7 @@ window.MT = (function () {
   }
 
   function approveParticipation(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const item = participationById(id);
     if (!item) return { ok: false, message: 'المشاركة غير موجودة.' };
     if (item.status === 'approved') return { ok: false, message: 'المشاركة معتمدة مسبقًا.' };
@@ -615,6 +889,7 @@ window.MT = (function () {
   }
 
   function rejectParticipation(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const item = participationById(id);
     if (!item) return { ok: false, message: 'المشاركة غير موجودة.' };
     if (item.status === 'rejected') return { ok: false, message: 'المشاركة مرفوضة مسبقًا.' };
@@ -626,6 +901,7 @@ window.MT = (function () {
   }
 
   function removeParticipation(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const before = db.participations.length;
     db.participations = db.participations.filter((p) => p.id !== id);
     if (db.participations.length === before) return { ok: false, message: 'المشاركة غير موجودة.' };
@@ -667,8 +943,11 @@ window.MT = (function () {
     if (location.length > LIMITS.campaignLocation) {
       return { ok: false, field: 'campaignLocation', message: 'اسم المكان طويل جدًا.' };
     }
-    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (date && !isValidDateString(date)) {
       return { ok: false, field: 'campaignDate', message: 'تاريخ الحملة غير صحيح.' };
+    }
+    if (data.campaigns.some((c) => c.schoolId === schoolId && c.status !== 'rejected' && normalize(c.title) === normalize(title))) {
+      return { ok: false, field: 'campaignTitle', message: 'توجد حملة مسجلة بهذا العنوان لنفس المدرسة.' };
     }
     if (rawImages.length > LIMITS.campaignImages) {
       return { ok: false, field: 'campaignImages', message: 'الحد الأقصى ' + LIMITS.campaignImages + ' صور للحملة.' };
@@ -704,6 +983,7 @@ window.MT = (function () {
   }
 
   function approveCampaign(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const item = campaignById(id);
     if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
     if (item.status === 'approved') return { ok: false, message: 'الحملة معتمدة مسبقًا.' };
@@ -714,6 +994,7 @@ window.MT = (function () {
   }
 
   function rejectCampaign(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const item = campaignById(id);
     if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
     if (item.status === 'rejected') return { ok: false, message: 'الحملة مرفوضة مسبقًا.' };
@@ -724,6 +1005,7 @@ window.MT = (function () {
   }
 
   function removeCampaign(id) {
+    if (!hasAdminSession()) return requireAdmin();
     const data = load();
     const before = data.campaigns.length;
     data.campaigns = data.campaigns.filter((c) => c.id !== id);
@@ -751,9 +1033,12 @@ window.MT = (function () {
   }
 
   function importData(text) {
+    if (!hasAdminSession()) return requireAdmin();
+    const rawText = String(text || '');
+    if (rawText.length > 2500000) return { ok: false, message: 'الملف كبير جدًا.' };
     let parsed;
     try {
-      parsed = JSON.parse(String(text || ''));
+      parsed = JSON.parse(rawText);
     } catch (err) {
       return { ok: false, message: 'الملف ليس بصيغة JSON صحيحة.' };
     }
@@ -775,6 +1060,7 @@ window.MT = (function () {
   }
 
   function reset() {
+    if (!hasAdminSession()) return requireAdmin();
     db = seed();
     notify('data:reset', null);
     return { ok: true };
@@ -826,8 +1112,16 @@ window.MT = (function () {
     TRACKS: TRACKS,
     ACTIVITY_TYPES: ACTIVITY_TYPES,
     STATUS_LABELS: STATUS_LABELS,
-    ADMIN_PIN: ADMIN_PIN,
     LIMITS: LIMITS,
+    MAX_ITEMS: MAX_ITEMS,
+    ADMIN_PIN_MIN: ADMIN_PIN_MIN,
+    ADMIN_PIN_NEW_MIN: ADMIN_PIN_NEW_MIN,
+    ADMIN_PIN_MAX: ADMIN_PIN_MAX,
+    verifyAdminPin: verifyAdminPin,
+    pinLockRemaining: pinLockRemaining,
+    hasAdminSession: hasAdminSession,
+    clearAdminSession: clearAdminSession,
+    changeAdminPin: changeAdminPin,
     schools: schools,
     schoolById: schoolById,
     challenges: challenges,
@@ -863,6 +1157,7 @@ window.MT = (function () {
     normalize: normalize,
     normalizePhone: normalizePhone,
     isValidPhone: isValidPhone,
+    isValidDateString: isValidDateString,
     formatDate: formatDate,
     daysLeft: daysLeft,
     daysLeftLabel: daysLeftLabel

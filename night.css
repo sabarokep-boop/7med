@@ -657,6 +657,11 @@ html:not([data-theme="light"]) .admin-toolbar {
   border-bottom-color: rgba(120, 214, 200, 0.16);
 }
 
+html:not([data-theme="light"]) .pin-panel {
+  background: rgba(47, 199, 179, 0.08);
+  border-color: rgba(120, 214, 200, 0.22);
+}
+
 html:not([data-theme="light"]) .btn[disabled] {
   color: #9db9bf;
   border-color: #1d4551;
