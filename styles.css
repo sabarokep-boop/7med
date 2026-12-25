@@ -41,6 +41,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 section[id] { scroll-margin-top: 88px; }
@@ -774,15 +775,19 @@ footer::before {
 
 @media (max-width: 600px) {
   section[id] { scroll-margin-top: 150px; }
-  .nav-container { padding: 0.55rem 0.9rem; gap: 0.5rem; }
+  .nav-container { padding: 0.5rem 0.9rem; gap: 0.4rem; }
+  .header-login { max-width: 96px; overflow: hidden; font-size: 0.74rem; padding: 0.32rem 0.55rem; white-space: nowrap; }
+  .brand-title { font-size: 1.04rem; }
+  .brand-logo { width: 46px; height: 46px; }
   .brand-slogan { display: none; }
   nav { order: 3; width: 100%; justify-content: flex-start; row-gap: 0.15rem; }
   /* زر «سجّل مشاركتك» مخفي على الجوال لتوفير مساحة الهيدر (التسجيل متاح في القائمة والهيرو) */
-  .nav-container > .btn-sm { display: none; }
+  .nav-container > .header-cta { display: none; }
+  .header-login { font-size: 0.78rem; padding: 0.38rem 0.7rem; }
   header .btn-sm { font-size: 0.78rem; padding: 0.38rem 0.7rem; }
   .table-wrap table { min-width: 480px; }
   .form-grid { grid-template-columns: 1fr; }
-  nav a { font-size: 0.8rem; padding: 0.35rem 0.55rem; }
+  nav a { font-size: 0.76rem; padding: 0.3rem 0.48rem; }
   .section-title { font-size: 1.4rem; }
   .assistant { right: 12px; bottom: 12px; }
   .assistant-panel { width: calc(100vw - 24px); max-height: 72vh; }
@@ -881,3 +886,89 @@ textarea:focus-visible, .btn:focus-visible, label.btn:focus-visible {
 }
 .admin-toolbar .admin-actions { align-items: center; }
 .admin-toolbar label.btn { margin: 0; }
+
+/* =============================================================
+   نافذة الدخول • الحملات التطوعية • تحسينات النماذج
+   ============================================================= */
+.req { color: var(--warn); font-weight: 900; }
+.field-hint { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 0.1rem; }
+.form-actions { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.file-input { padding: 0.45rem 0.6rem; font-size: 0.84rem; }
+
+/* معاينات صور الحملة قبل الإرسال */
+.img-previews { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.6rem; }
+.img-previews:empty { display: none; }
+.img-preview {
+  position: relative; width: 96px; height: 72px; border-radius: 10px;
+  overflow: hidden; border: 1px solid var(--border-strong); background: var(--violet-soft);
+}
+.img-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-remove {
+  position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%;
+  border: none; background: rgba(4, 18, 22, 0.72); color: #ffffff;
+  font-size: 0.9rem; line-height: 1; cursor: pointer;
+}
+.img-remove:hover { background: #b91c1c; }
+
+/* بطاقات معرض الحملات */
+.campaign-card { padding-top: 0; }
+.campaign-cover {
+  display: block; width: calc(100% + 2.9rem); margin: 0 -1.45rem 0.9rem;
+  height: 190px; object-fit: cover;
+}
+.campaign-cover--empty { display: grid; place-items: center; font-size: 2.4rem; background: var(--grad-brand); }
+.admin-campaign-images { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.admin-campaign-images img {
+  width: 108px; height: 80px; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--border-strong); display: block;
+}
+.campaign-desc { font-size: 0.88rem; color: var(--muted); margin-top: 0.4rem; max-width: 70ch; }
+.admin-item--campaign { align-items: flex-start; }
+.admin-item-body { flex: 1 1 320px; min-width: 0; }
+
+/* تبويبات لوحة المشرف والنافذة */
+.admin-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.tab-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; margin-inline-start: 0.35rem;
+  border-radius: 999px; background: rgba(14, 42, 48, 0.12); font-size: 0.72rem;
+}
+.chip.active .tab-count { background: rgba(255, 255, 255, 0.25); }
+
+/* نافذة الدخول المنبثقة */
+.modal { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 1rem; }
+.modal[hidden] { display: none; }
+.modal-backdrop {
+  position: absolute; inset: 0; background: rgba(4, 18, 22, 0.62);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.modal-card {
+  position: relative; width: min(560px, 100%); max-height: min(88vh, 760px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.4rem; box-shadow: 0 30px 70px -30px rgba(4, 18, 22, 0.85);
+  animation: modalIn 0.22s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
+.modal-close {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-strong);
+  background: transparent; color: var(--text); font-size: 1.25rem; line-height: 1;
+  cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease;
+}
+.modal-close:hover { border-color: var(--violet); color: var(--violet); }
+.modal-card .admin-tabs { margin-top: 0.4rem; }
+.modal-card .form-grid { margin-top: 0.9rem; }
+.modal-sep { display: flex; align-items: center; gap: 0.7rem; margin: 1.3rem 0 0.3rem; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.modal-sep::before, .modal-sep::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); }
+.session-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+  padding: 0.9rem 1rem; margin-top: 0.8rem; border: 1px solid var(--border-strong);
+  border-radius: 14px; background: var(--violet-soft); color: var(--navy);
+  font-weight: 700; font-size: 0.88rem;
+}
+.modal-card.shake { animation: lockShake 0.35s ease; }
+body.modal-open { overflow: hidden; }
+.toast { z-index: 970; }

@@ -5,6 +5,7 @@
      schools        : المدارس
      challenges     : المسابقات (لكل مسابقة مسار ونقاط وموعد)
      participations : المشاركات (تربط مدرسة + مسابقة + طالب + حالة)
+     campaigns      : الحملات التطوعية (صور + وصف، ترسلها المدرسة ويراجعها المشرف)
      pointsRules    : قواعد احتساب النقاط المعروضة
 
    كل قراءة/كتابة تمر من هنا، وتُحفظ في localStorage،
@@ -16,7 +17,7 @@ window.MT = (function () {
   'use strict';
 
   const STORAGE_KEY = 'mt_data_v1';
-  const VERSION = 2;
+  const VERSION = 3;
 
   // اسم المؤسسين المعتمد (يُفرض دائمًا مهما كان المحفوظ قديمًا)
   const FOUNDERS = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
@@ -32,8 +33,23 @@ window.MT = (function () {
     phone: 20,
     studentName: 60,
     grade: 30,
-    notes: 300
+    notes: 300,
+    campaignTitle: 80,
+    campaignDescription: 800,
+    campaignLocation: 60,
+    campaignImages: 4,
+    imageDataMax: 350000
   };
+
+  // أنواع الحملات التطوعية المتاحة
+  const ACTIVITY_TYPES = ['تشجير', 'نظافة', 'توعية صحية', 'عمل تطوعي آخر'];
+
+  // الصور تُقبل فقط كـ data URL آمنة (png/jpeg/webp) وبحجم محدود
+  const IMAGE_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+  function isSafeImage(value) {
+    return typeof value === 'string' && value.length <= LIMITS.imageDataMax && IMAGE_RE.test(value);
+  }
 
   const TRACKS = [
     'المنافسات العلمية',
@@ -145,6 +161,26 @@ window.MT = (function () {
         { id: 'pt_7', schoolId: 'sc_2', challengeId: 'ct_4', studentName: 'ريم الشحرية', grade: 'الثاني ثانوي', contact: '7XX XXX 207', notes: '', status: 'pending', pointsAwarded: 0, createdAt: '2026-12-04T12:10:00.000Z' },
         { id: 'pt_8', schoolId: 'sc_3', challengeId: 'ct_7', studentName: 'بلقيس بن برك', grade: 'الثالث ثانوي', contact: '7XX XXX 208', notes: 'نص قصصي', status: 'pending', pointsAwarded: 0, createdAt: '2026-12-05T16:45:00.000Z' },
         { id: 'pt_9', schoolId: 'sc_1', challengeId: 'ct_8', studentName: 'نورة الصبان', grade: 'الأول ثانوي', contact: '7XX XXX 209', notes: '', status: 'rejected', pointsAwarded: 0, createdAt: '2026-11-30T07:25:00.000Z' }
+      ],
+
+      // الحملات التطوعية: ترسلها المدرسة (صور + وصف) ويراجعها المشرف
+      campaigns: [
+        {
+          id: 'cp_1', schoolId: 'sc_4', title: 'حملة تشجير الديس الشرقية',
+          activityType: 'تشجير',
+          description: 'غرس ٢٠٠ شتلة في ساحة المدرسة وشارك 40 طالبًا في الحملة مع أولياء الأمور.',
+          location: 'ساحة مدرسة الديس الشرقية', date: '2026-11-26', participants: 40,
+          images: [], status: 'approved', reviewNote: '',
+          createdAt: '2026-11-26T10:00:00.000Z', reviewedAt: '2026-11-27T09:00:00.000Z'
+        },
+        {
+          id: 'cp_2', schoolId: 'sc_3', title: 'حملة نظافة حي تريم',
+          activityType: 'نظافة',
+          description: 'نظّف الفريق الشارع المحيط بالمدرسة وجمع مخلفات الحي مع رسائل توعية للأهالي.',
+          location: 'حي السوق — تريم', date: '2026-12-10', participants: 25,
+          images: [], status: 'pending', reviewNote: '',
+          createdAt: '2026-12-10T08:30:00.000Z'
+        }
       ],
 
       // قواعد مطابقة لسلوك المنصة الفعلي: نقاط كل مسابقة تُضاف كاملة عند الاعتماد
@@ -259,6 +295,38 @@ window.MT = (function () {
       out.participations.push(item);
     });
 
+    // الحملات التطوعية
+    const seenC = {};
+    out.campaigns = [];
+    (Array.isArray(raw.campaigns) ? raw.campaigns : []).forEach((c) => {
+      if (!c || typeof c !== 'object') return;
+      if (!schoolIds[c.schoolId]) return;
+      const title = cleanText(c.title, LIMITS.campaignTitle);
+      if (title.length < 2) return;
+      let id = cleanText(c.id, 40) || uid('cp');
+      if (seenC[id]) id = uid('cp');
+      seenC[id] = true;
+      const status = STATUS_LABELS[c.status] ? c.status : 'pending';
+      const type = cleanText(c.activityType, 40);
+      const item = {
+        id: id,
+        schoolId: c.schoolId,
+        title: title,
+        activityType: ACTIVITY_TYPES.indexOf(type) !== -1 ? type : 'عمل تطوعي آخر',
+        description: cleanText(c.description, LIMITS.campaignDescription),
+        location: cleanText(c.location, LIMITS.campaignLocation),
+        date: cleanText(c.date, 10),
+        participants: Math.max(0, Math.min(9999, parseInt(toLatinDigits(c.participants), 10) || 0)),
+        images: (Array.isArray(c.images) ? c.images : []).filter(isSafeImage).slice(0, LIMITS.campaignImages),
+        status: status,
+        reviewNote: cleanText(c.reviewNote, LIMITS.notes),
+        createdAt: cleanText(c.createdAt, 40) || new Date().toISOString()
+      };
+      const reviewedAt = cleanText(c.reviewedAt, 40);
+      if (reviewedAt) item.reviewedAt = reviewedAt;
+      out.campaigns.push(item);
+    });
+
     out.pointsRules = base.pointsRules.map((r) => Object.assign({}, r));
     return out;
   }
@@ -290,8 +358,10 @@ window.MT = (function () {
   function persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      return true;
     } catch (err) {
       console.warn('[MT] تعذّر حفظ البيانات محليًا.', err);
+      return false;
     }
   }
 
@@ -341,6 +411,20 @@ window.MT = (function () {
     return load().pointsRules.slice();
   }
 
+  function campaigns() {
+    return load().campaigns.slice();
+  }
+
+  function campaignById(id) {
+    return load().campaigns.find((c) => c.id === id) || null;
+  }
+
+  function approvedCampaigns() {
+    return campaigns()
+      .filter((c) => c.status === 'approved')
+      .sort((a, b) => String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)));
+  }
+
   function organizer() {
     return Object.assign({}, load().organizer);
   }
@@ -371,7 +455,10 @@ window.MT = (function () {
       approved: data.participations.filter((p) => p.status === 'approved').length,
       pending: data.participations.filter((p) => p.status === 'pending').length,
       rejected: data.participations.filter((p) => p.status === 'rejected').length,
-      totalParticipations: data.participations.length
+      totalParticipations: data.participations.length,
+      campaigns: data.campaigns.length,
+      campaignsPending: data.campaigns.filter((c) => c.status === 'pending').length,
+      campaignsApproved: data.campaigns.filter((c) => c.status === 'approved').length
     };
   }
 
@@ -546,6 +633,105 @@ window.MT = (function () {
     return { ok: true };
   }
 
+  /* --------------------------- الحملات التطوعية --------------------------- */
+  function addCampaign(input) {
+    const data = load();
+    const src = input && typeof input === 'object' ? input : {};
+    const schoolId = String(src.schoolId || '').trim();
+    const title = cleanText(src.title);
+    const activityType = cleanText(src.activityType);
+    const description = cleanText(src.description);
+    const location = cleanText(src.location);
+    const date = cleanText(src.date, 10);
+    const participants = Math.max(0, Math.min(9999, parseInt(toLatinDigits(src.participants), 10) || 0));
+    const rawImages = Array.isArray(src.images) ? src.images : [];
+
+    if (!schoolById(schoolId)) {
+      return { ok: false, field: 'campaignSchool', message: 'سجّل دخول المدرسة أولًا لإرسال الحملة.' };
+    }
+    if (title.length < 3) {
+      return { ok: false, field: 'campaignTitle', message: 'اكتب عنوانًا للحملة (3 أحرف على الأقل).' };
+    }
+    if (title.length > LIMITS.campaignTitle) {
+      return { ok: false, field: 'campaignTitle', message: 'عنوان الحملة طويل جدًا (الحد ' + LIMITS.campaignTitle + ' حرفًا).' };
+    }
+    if (ACTIVITY_TYPES.indexOf(activityType) === -1) {
+      return { ok: false, field: 'campaignType', message: 'اختر نوع الحملة.' };
+    }
+    if (description.length < 10) {
+      return { ok: false, field: 'campaignDescription', message: 'اكتب وصفًا مختصرًا للحملة (10 أحرف على الأقل).' };
+    }
+    if (description.length > LIMITS.campaignDescription) {
+      return { ok: false, field: 'campaignDescription', message: 'وصف الحملة طويل جدًا (الحد ' + LIMITS.campaignDescription + ' حرفًا).' };
+    }
+    if (location.length > LIMITS.campaignLocation) {
+      return { ok: false, field: 'campaignLocation', message: 'اسم المكان طويل جدًا.' };
+    }
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return { ok: false, field: 'campaignDate', message: 'تاريخ الحملة غير صحيح.' };
+    }
+    if (rawImages.length > LIMITS.campaignImages) {
+      return { ok: false, field: 'campaignImages', message: 'الحد الأقصى ' + LIMITS.campaignImages + ' صور للحملة.' };
+    }
+    if (rawImages.some((img) => !isSafeImage(img))) {
+      return { ok: false, field: 'campaignImages', message: 'إحدى الصور غير صالحة أو كبيرة جدًا.' };
+    }
+    if (!rawImages.length) {
+      return { ok: false, field: 'campaignImages', message: 'أرفق صورة واحدة على الأقل من الحملة.' };
+    }
+
+    const item = {
+      id: uid('cp'),
+      schoolId: schoolId,
+      title: title,
+      activityType: activityType,
+      description: description,
+      location: location,
+      date: date,
+      participants: participants,
+      images: rawImages.slice(),
+      status: 'pending',
+      reviewNote: '',
+      createdAt: new Date().toISOString()
+    };
+    data.campaigns.unshift(item);
+    if (!persist()) {
+      data.campaigns.shift();
+      return { ok: false, field: 'campaignImages', message: 'مساحة التخزين في المتصفح ممتلئة. قلّل عدد الصور أو احذف حملات قديمة.' };
+    }
+    notify('campaign:added', item);
+    return { ok: true, item: item };
+  }
+
+  function approveCampaign(id) {
+    const item = campaignById(id);
+    if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
+    if (item.status === 'approved') return { ok: false, message: 'الحملة معتمدة مسبقًا.' };
+    item.status = 'approved';
+    item.reviewedAt = new Date().toISOString();
+    notify('campaign:approved', item);
+    return { ok: true, item: item };
+  }
+
+  function rejectCampaign(id) {
+    const item = campaignById(id);
+    if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
+    if (item.status === 'rejected') return { ok: false, message: 'الحملة مرفوضة مسبقًا.' };
+    item.status = 'rejected';
+    item.reviewedAt = new Date().toISOString();
+    notify('campaign:rejected', item);
+    return { ok: true, item: item };
+  }
+
+  function removeCampaign(id) {
+    const data = load();
+    const before = data.campaigns.length;
+    data.campaigns = data.campaigns.filter((c) => c.id !== id);
+    if (data.campaigns.length === before) return { ok: false, message: 'الحملة غير موجودة.' };
+    notify('campaign:removed', { id: id });
+    return { ok: true };
+  }
+
   /* --------------------- نسخ احتياطي واستيراد واستعادة --------------------- */
   function exportData() {
     const data = load();
@@ -558,6 +744,7 @@ window.MT = (function () {
         schools: data.schools,
         challenges: data.challenges,
         participations: data.participations,
+        campaigns: data.campaigns,
         pointsRules: data.pointsRules
       }
     }, null, 2);
@@ -577,7 +764,12 @@ window.MT = (function () {
     }
     const clean = sanitize(source);
     if (!clean) return { ok: false, message: 'الملف لا يحتوي بيانات منصة صحيحة.' };
+    const previous = db;
     db = clean;
+    if (!persist()) {
+      db = previous;
+      return { ok: false, message: 'الملف أكبر من مساحة التخزين في المتصفح.' };
+    }
     notify('data:imported', null);
     return { ok: true, message: 'تم استيراد البيانات بنجاح.' };
   }
@@ -632,6 +824,7 @@ window.MT = (function () {
 
   return {
     TRACKS: TRACKS,
+    ACTIVITY_TYPES: ACTIVITY_TYPES,
     STATUS_LABELS: STATUS_LABELS,
     ADMIN_PIN: ADMIN_PIN,
     LIMITS: LIMITS,
@@ -643,6 +836,9 @@ window.MT = (function () {
     participationById: participationById,
     byStatus: byStatus,
     pointsRules: pointsRules,
+    campaigns: campaigns,
+    campaignById: campaignById,
+    approvedCampaigns: approvedCampaigns,
     organizer: organizer,
     schoolStats: schoolStats,
     leaderboard: leaderboard,
@@ -656,6 +852,10 @@ window.MT = (function () {
     approveParticipation: approveParticipation,
     rejectParticipation: rejectParticipation,
     removeParticipation: removeParticipation,
+    addCampaign: addCampaign,
+    approveCampaign: approveCampaign,
+    rejectCampaign: rejectCampaign,
+    removeCampaign: removeCampaign,
     exportData: exportData,
     importData: importData,
     reset: reset,

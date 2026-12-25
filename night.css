@@ -661,3 +661,41 @@ html:not([data-theme="light"]) .btn[disabled] {
   color: #9db9bf;
   border-color: #1d4551;
 }
+
+/* إضافات: نافذة الدخول والحملات التطوعية */
+html:not([data-theme="light"]) .modal-backdrop {
+  background: rgba(2, 10, 13, 0.72);
+}
+
+html:not([data-theme="light"]) .modal-card {
+  background: linear-gradient(170deg, #0c2a34, #081e27);
+  border-color: rgba(120, 214, 200, 0.18);
+}
+
+html:not([data-theme="light"]) .modal-close {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html:not([data-theme="light"]) .tab-count {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html:not([data-theme="light"]) .session-box {
+  border-color: rgba(120, 214, 200, 0.28);
+  background: rgba(47, 199, 179, 0.12);
+  color: #e9f5f4;
+}
+
+html:not([data-theme="light"]) .img-preview {
+  background: #0e2c36;
+  border-color: #1d4551;
+}
+
+html:not([data-theme="light"]) .admin-campaign-images img {
+  border-color: #1d4551;
+}
+
+html:not([data-theme="light"]) .theme-toggle:focus-visible,
+html:not([data-theme="light"]) .modal-close:focus-visible {
+  outline-color: rgba(79, 216, 198, 0.8);
+}
