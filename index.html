@@ -59,7 +59,7 @@
         <a href="#competitions" class="active">المسابقات</a>
         <a href="#leaderboard">لوحة الترتيب</a>
         <a href="#schools">المدارس</a>
-        <a href="#campaigns">الحملات التطوعية</a>
+        <a href="#news">الأخبار</a>
         <a href="school.html" id="navProfile" hidden>صفحة مدرستي</a>
         <a href="#admin">لوحة المشرف</a>
       </nav>
@@ -125,18 +125,6 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- Latest campaign images -->
-  <section id="latest">
-    <div class="section-header">
-      <div>
-        <span class="section-tag">آخر الصور</span>
-        <h2 class="section-title">آخر صور الحملات التوعوية</h2>
-        <p class="section-sub">أحدث الصور المنشورة من حملات المدارس. اضغط على أي صورة لفتح صفحة المدرسة ومشاهدة إنجازاتها.</p>
-      </div>
-    </div>
-    <div class="latest-grid" id="latestImages"></div>
   </section>
 
   <!-- Competitions & Five Tracks -->
@@ -256,53 +244,16 @@
     </div>
   </section>
 
-  <!-- Volunteer Campaigns -->
-  <section id="campaigns">
+  <!-- News -->
+  <section id="news">
     <div class="section-header">
       <div>
-        <span class="section-tag">العمل التطوعي</span>
-        <h2 class="section-title">الحملات التطوعية</h2>
-        <p class="section-sub">تنفّذ المدرسة حملة (تشجير، نظافة، توعية…) وترسل صورها ونصًا عنها من صفحة مدرستها المستقلة، ثم يراجعها المشرف قبل نشرها. عند اعتماد الحملة تحصل المدرسة على نقاط وتظهر صورها في آخر الصور بالصفحة الرئيسية.</p>
+        <span class="section-tag">آخر المستجدات</span>
+        <h2 class="section-title">الأخبار</h2>
+        <p class="section-sub">أحدث الصور المنشورة من حملات المدارس المعتمدة. اضغط على أي صورة لفتح صفحة المدرسة ومشاهدة إنجازاتها.</p>
       </div>
     </div>
-
-    <div class="two-col">
-      <div class="panel">
-        <div class="panel-header">
-          <h3 class="panel-title">إرسال حملة توعوية أو تطوعية</h3>
-          <span class="status-pill status-approved" id="campaignSchoolTag" hidden></span>
-        </div>
-        <p class="section-sub">إرسال الحملات متاح فقط لصاحب حساب المدرسة من صفحة مدرسته المستقلة. الزائر يتصفّح الحملات المنشورة فقط ولا يستطيع الإرسال أو التعديل.</p>
-        <div class="empty-state" id="campaignLoginNote">
-          سجّل دخول مدرستك ثم افتح صفحة مدرستك لإرسال الحملة.
-          <div class="admin-actions" style="margin-top:0.8rem; justify-content:center;">
-            <button class="btn btn-primary btn-sm" type="button" data-open-login="school" id="campaignGuestBtn">تسجيل مدرسة / دخول</button>
-            <a class="btn btn-secondary btn-sm" id="campaignOwnerLink" href="school.html" hidden>فتح صفحة مدرستي</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <h3 class="panel-title">كيف تُنشر الحملة؟</h3>
-        </div>
-        <ul class="points-list">
-          <li><span>1. تدخل المدرسة إلى صفحتها وتكتب عنوان الحملة ووصفها</span><span class="points-badge">الخطوة 1</span></li>
-          <li><span>2. ترفع حتى 4 صور من الحملة</span><span class="points-badge">الخطوة 2</span></li>
-          <li><span>3. يراجع المشرف الطلب من لوحة المشرف</span><span class="status-pill status-pending">قيد المراجعة</span></li>
-          <li><span>4. تظهر الحملة المعتمدة في المعرض وفي صفحة المدرسة وتُضاف نقاطها</span><span class="status-pill status-approved">منشورة</span></li>
-        </ul>
-        <div class="empty-state" style="margin-top:1rem;">
-          نقاط الحملة عند الاعتماد: التشجير 30، التوعية الصحية 25، النظافة 20، العمل التطوعي الآخر 15.
-        </div>
-      </div>
-    </div>
-
-    <div class="panel-header" style="margin-top:1.8rem;">
-      <h3 class="panel-title">معرض الحملات المنشورة</h3>
-      <span class="status-pill status-approved" id="campaignsCount">0 حملة</span>
-    </div>
-    <div class="grid-3" id="campaignsGallery"></div>
+    <div class="latest-grid" id="newsImages"></div>
   </section>
 
   <!-- Admin -->
@@ -359,7 +310,7 @@
         </div>
         <div class="admin-box">
           كل اعتماد لمشاركة يضيف نقاط المسابقة تلقائياً إلى مدرسة المشارك، والرفض لا يضيف أي نقاط.
-          اعتماد الحملة التطوعية ينشرها في معرض الحملات ويضيف نقاطها إلى مدرسة الحملة، والرفض لا يضيف نقاطاً.
+          اعتماد الحملة التطوعية ينشر صورها في قسم الأخبار بالصفحة الرئيسية وفي صفحة المدرسة ويضيف نقاطها إلى مدرسة الحملة، والرفض لا يضيف نقاطاً.
           موافقة طلب تسجيل مدرسة تنشئ حسابها وتعطيك كود دخول من 6 أرقام ترسله لمدير المدرسة، وبعد دخوله تظهر صفحة المدرسة للزوار.
           البيانات محفوظة في هذا المتصفح فقط؛ استخدم «نسخة احتياطية» لحفظها في ملف.
         </div>
@@ -526,8 +477,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js?v=25"></script>
-  <script src="app.js?v=26"></script>
-  <script src="assistant.js?v=25"></script>
+  <script src="app.js?v=27"></script>
+  <script src="assistant.js?v=26"></script>
   <script src="effects.js?v=21"></script>
   <script src="night.js?v=21"></script>
 </body>

@@ -353,13 +353,13 @@
         const s = MT.schoolById(c.schoolId);
         return '• ' + c.title + ' — ' + (s ? s.name : 'مدرسة');
       });
-      let text = 'الحملات التوعوية والتطوعية: تنفّذ المدرسة حملة (تشجير، نظافة، توعية صحية، عمل تطوعي) وترسل صورها ووصفها من بروفايل المدرسة، ثم يراجعها المشرف قبل نشرها. عند اعتماد الحملة تحصل المدرسة على نقاط: التشجير 30، التوعية الصحية 25، النظافة 20، العمل التطوعي الآخر 15. وتظهر صورة الحملة في قسم «آخر صور الحملات» بالصفحة الرئيسية.';
+      let text = 'الحملات التوعوية والتطوعية: تنفّذ المدرسة حملة (تشجير، نظافة، توعية صحية، عمل تطوعي) وترسل صورها ووصفها من بروفايل المدرسة، ثم يراجعها المشرف قبل نشرها. عند اعتماد الحملة تحصل المدرسة على نقاط: التشجير 30، التوعية الصحية 25، النظافة 20، العمل التطوعي الآخر 15. وتظهر صورة الحملة في قسم «الأخبار» بالصفحة الرئيسية.';
       text += '\nعدد الحملات المنشورة: ' + list.length + (stats.campaignsPending ? '\nبانتظار المراجعة: ' + stats.campaignsPending : '');
       if (lines.length) text += '\nأحدث الحملات:\n' + lines.join('\n');
       text += '\nلإرسال حملة: سجّل دخول مدرستك وافتح صفحة مدرستك المستقلة، ثم املأ نموذج الحملة فيها. الزوار يتصفحون الحملات فقط.';
       return {
         text: text,
-        actions: [{ label: 'الحملات التطوعية', type: 'go', target: '#campaigns' }]
+        actions: [{ label: 'الأخبار', type: 'go', target: '#news' }]
       };
     }
 
@@ -487,8 +487,8 @@
       const school = MT.schoolById(item.schoolId);
       botReply({
         text: 'استلمت حملة «' + item.title + '» من ' + (school ? school.name : 'المدرسة') +
-          ' مع ' + item.images.length + ' صورة ✅\nالحملة الآن قيد المراجعة، وستظهر في المعرض وتُضاف نقاطها للمدرسة بعد اعتماد المشرف.',
-        actions: [{ label: 'الحملات التطوعية', type: 'go', target: '#campaigns' }]
+          ' مع ' + item.images.length + ' صورة ✅\nالحملة الآن قيد المراجعة، وستظهر في قسم الأخبار بالصفحة الرئيسية وفي صفحة المدرسة وتُضاف نقاطها بعد اعتماد المشرف.',
+        actions: [{ label: 'لوحة المشرف', type: 'go', target: '#admin' }]
       }, 700);
       return;
     }
@@ -497,9 +497,9 @@
       const item = event.payload;
       const school = MT.schoolById(item.schoolId);
       botReply({
-        text: 'اعتُمدت حملة «' + item.title + '» من ' + (school ? school.name : 'المدرسة') + ' ونُشرت في معرض الحملات 🌱' +
+        text: 'اعتُمدت حملة «' + item.title + '» من ' + (school ? school.name : 'المدرسة') + ' ونُشرت في قسم الأخبار بالصفحة الرئيسية 🌱' +
           (item.pointsAwarded ? ' وأُضيفت ' + item.pointsAwarded + ' نقطة إلى ' + (school ? school.name : 'المدرسة') + '.' : ''),
-        actions: [{ label: 'معرض الحملات', type: 'go', target: '#campaigns' }]
+        actions: [{ label: 'الأخبار', type: 'go', target: '#news' }]
       }, 500);
       return;
     }
@@ -528,8 +528,7 @@
         '#competitions': 'قسم المسابقات',
         '#leaderboard': 'لوحة الترتيب',
         '#schools': 'قسم المدارس',
-        '#latest': 'آخر صور الحملات',
-        '#campaigns': 'قسم الحملات التطوعية',
+        '#news': 'قسم الأخبار',
         '#admin': 'لوحة المشرف'
       };
       if (labels[detail.target]) {

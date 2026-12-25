@@ -148,20 +148,6 @@
       pill.classList.toggle('status-pending', !school);
     }
 
-    const tag = el('campaignSchoolTag');
-    if (tag) {
-      tag.hidden = !school;
-      tag.textContent = school ? school.name : '';
-    }
-
-    const guestBtn = el('campaignGuestBtn');
-    const ownerLink = el('campaignOwnerLink');
-    if (guestBtn) guestBtn.hidden = !!school;
-    if (ownerLink) {
-      ownerLink.hidden = !school;
-      if (school) ownerLink.href = schoolHref;
-    }
-
     const navLink = el('navProfile');
     if (navLink) {
       navLink.hidden = !school;
@@ -435,59 +421,13 @@
     }).join('');
   }
 
-  function renderCampaigns() {
-    const gallery = el('campaignsGallery');
-    const countBadge = el('campaignsCount');
-    if (!gallery) return;
-    const list = MT.approvedCampaigns();
-    if (countBadge) countBadge.textContent = list.length + ' حملة';
-
-    if (!list.length) {
-      gallery.innerHTML = '<div class="empty-state">لا توجد حملات منشورة بعد. سجّل دخول مدرستك وأرسل أول حملة تطوعية.</div>';
-      return;
-    }
-
-    gallery.innerHTML = list.map((c) => {
-      const school = MT.schoolById(c.schoolId);
-      const cover = c.images.length ? c.images[0] : '';
-      const meta = [
-        '<span class="card-meta-item" title="المدرسة">🏫 ' + (school
-          ? '<a class="link-btn" href="school.html?id=' + encodeURIComponent(school.id) + '">' + esc(school.name) + '</a>'
-          : 'مدرسة') + '</span>',
-        c.date ? '<span class="card-meta-item" title="تاريخ الحملة">📅 ' + esc(MT.formatDate(c.date)) + '</span>' : '',
-        c.location ? '<span class="card-meta-item" title="مكان الحملة">📍 ' + esc(c.location) + '</span>' : '',
-        c.participants ? '<span class="card-meta-item" title="عدد المشاركين">👥 ' + esc(c.participants) + ' مشارك</span>' : '',
-        c.pointsAwarded ? '<span class="card-meta-item" title="نقاط الحملة">🏅 +' + esc(c.pointsAwarded) + ' نقطة للمدرسة</span>' : ''
-      ].join('');
-      const extra = c.images.length > 1
-        ? '<div class="admin-campaign-images">' + c.images.slice(1).map((src) => (
-          '<img src="' + esc(src) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
-        )).join('') + '</div>'
-        : '';
-      return [
-        '<article class="card campaign-card">',
-        cover
-          ? '  <img class="campaign-cover" src="' + esc(cover) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
-          : '  <div class="campaign-cover campaign-cover--empty" aria-hidden="true">🌱</div>',
-        '  <div>',
-        '    <span class="badge-track">' + esc(c.activityType) + '</span>',
-        '    <h3>' + esc(c.title) + '</h3>',
-        '    <p>' + esc(c.description) + '</p>',
-        '    <div class="card-meta">' + meta + '</div>',
-        extra,
-        '  </div>',
-        '</article>'
-      ].join('');
-    }).join('');
-  }
-
-  /* --------------------------- آخر صور الحملات --------------------------- */
-  function renderLatestImages() {
-    const wrap = el('latestImages');
+  /* ------------------------------- الأخبار ------------------------------- */
+  function renderNewsImages() {
+    const wrap = el('newsImages');
     if (!wrap) return;
     const list = MT.latestCampaignImages(6);
     if (!list.length) {
-      wrap.innerHTML = '<div class="empty-state latest-empty">لم تُنشر صور حملات بعد. ستظهر هنا آخر 6 صور عند اعتماد حملات المدارس.</div>';
+      wrap.innerHTML = '<div class="empty-state latest-empty">لم تُنشر أخبار بعد. ستظهر هنا آخر 6 صور عند اعتماد حملات المدارس.</div>';
       return;
     }
     wrap.innerHTML = list.map((item) => (
@@ -891,7 +831,7 @@
         const remove = event.target.closest('[data-campaign-remove]');
 
         if (approve) {
-          afterAdminAction(MT.approveCampaign(approve.dataset.campaignApprove), 'تم اعتماد الحملة ونشرها في المعرض وإضافة نقاطها للمدرسة.');
+          afterAdminAction(MT.approveCampaign(approve.dataset.campaignApprove), 'تم اعتماد الحملة ونشرها في قسم الأخبار وصفحة المدرسة وإضافة نقاطها للمدرسة.');
           return;
         }
         if (reject) {
@@ -1126,8 +1066,7 @@
     renderLeaderboard();
     renderPointsRules();
     renderSchools();
-    renderCampaigns();
-    renderLatestImages();
+    renderNewsImages();
     renderAdminGate();
     syncSessionUI();
   }
