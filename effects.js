@@ -190,7 +190,7 @@
   }
 
   /* 9) احتفال بصري عند اعتماد مشاركة */
-  var confettiColors = ['#7c3aed', '#06b6d4', '#f59e0b', '#d946ef', '#34d399', '#fbbf24'];
+  var confettiColors = ['#0e9384', '#22b8ac', '#0b7c9c', '#e0a12e', '#c07d12', '#f3d38a'];
 
   function celebrate() {
     if (reduceMotion) return;

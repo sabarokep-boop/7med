@@ -1,27 +1,36 @@
 /* =============================================================
    مدرستي تتنافس — الوضع الليلي
    -------------------------------------------------------------
-   زر في الهيدر يبدّل بين الوضع الليلي (الأسود، الافتراضي)
-   والوضع النهاري، مع حفظ الاختيار في localStorage.
+   زر في الهيدر يبدّل بين الوضع الليلي (الافتراضي) والوضع النهاري
+   بنفس الهوية اللونية (فيروزي • أزرق • ذهبي)، مع حفظ الاختيار في localStorage.
    ============================================================= */
 (function () {
   'use strict';
 
   const root = document.documentElement;
   const THEME_KEY = 'mt_theme';
+  const THEME_COLOR = { night: '#071820', light: '#f2f8f8' };
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
 
   /* ========================= 1) الوضع الليلي / النهاري ========================= */
   function isLight() {
     return root.getAttribute('data-theme') === 'light';
   }
 
+  function syncThemeColor(light) {
+    if (themeMeta) themeMeta.setAttribute('content', light ? THEME_COLOR.light : THEME_COLOR.night);
+  }
+
   function applyTheme(light) {
     if (light) root.setAttribute('data-theme', 'light');
     else root.removeAttribute('data-theme');
+    syncThemeColor(light);
     try {
       localStorage.setItem(THEME_KEY, light ? 'light' : 'night');
     } catch (err) { /* الوضع الخاص قد يمنع التخزين */ }
   }
+
+  syncThemeColor(isLight());
 
   // مطابقة الواجهة للحالة المحفوظة (النهاري يُطبَّق أصلاً من سكربت الهيدر)
   function triggerThemeSweep(toLight) {
