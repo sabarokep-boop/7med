@@ -12,18 +12,19 @@
     leaderSearch: '',
     adminStatus: 'all',
     adminCampaignStatus: 'all',
+    adminAccountStatus: 'all',
     adminTab: 'participations',
     adminUnlocked: false,
     campaignImages: [],
     imagesBusy: false
   };
 
-  const SCHOOL_KEY = 'mt_school_session';
+  const LEGACY_SCHOOL_KEY = 'mt_school_session';
   const MAX_IMAGE_FILE = 8 * 1024 * 1024;
 
-  const SCHOOL_FIELDS = {
-    name: 'schoolName', city: 'schoolCity', contact: 'schoolContact', phone: 'schoolPhone'
-  };
+  const SIGNUP_FIELDS = ['signupSchoolName', 'signupManagerName', 'signupCity', 'signupEmail', 'signupWhatsapp', 'signupPassword'];
+  const ACCOUNT_LOGIN_FIELDS = ['accountLoginEmail', 'accountLoginSecret'];
+  const PROFILE_FIELDS = ['profileManager', 'profileCity', 'profileWhatsapp', 'profileBio'];
 
   const REGISTER_FIELDS = {
     schoolId: 'regSchool', challengeId: 'regChallenge', studentName: 'regStudent',
@@ -122,32 +123,97 @@
     if (desc && descCount) descCount.textContent = desc.value.length;
   }
 
-  /* ----------------------------- جلسة المدرسة ----------------------------- */
-  function readSchoolId() {
-    try { return localStorage.getItem(SCHOOL_KEY) || ''; } catch (err) { return ''; }
-  }
-
-  function writeSchoolId(id) {
-    try {
-      if (id) localStorage.setItem(SCHOOL_KEY, id);
-      else localStorage.removeItem(SCHOOL_KEY);
-    } catch (err) { /* التخزين قد يكون معطلًا */ }
+  /* ---------------------- جلسة المدرسة (حساب مدير المدرسة) ---------------------- */
+  function sessionAccount() {
+    return MT.currentAccount();
   }
 
   function sessionSchool() {
-    const id = readSchoolId();
-    if (!id) return null;
-    return MT.schoolById(id);
+    const account = sessionAccount();
+    return account ? MT.schoolById(account.schoolId) : null;
   }
 
-  function setSchoolSession(id) {
-    let school = id ? MT.schoolById(id) : null;
-    if (id && !school) school = null;
-    writeSchoolId(school ? school.id : '');
-    clearErrors(el('registerForm'));
-    fillSelects();
-    syncSessionUI();
-    if (school) toast('تم دخول المدرسة: ' + school.name);
+  function showAccountPending(account) {
+    const pending = el('accountPendingBox');
+    const wrap = el('accountSignupWrap');
+    if (pending) pending.hidden = false;
+    if (wrap) wrap.hidden = true;
+    if (el('accountPendingSchool')) el('accountPendingSchool').textContent = account.schoolName;
+    if (el('accountPendingEmail')) el('accountPendingEmail').textContent = account.email;
+    const email = el('accountLoginEmail');
+    if (email) email.value = account.email;
+    const secret = el('accountLoginSecret');
+    if (secret) secret.focus();
+  }
+
+  function resetAccountForms() {
+    const pending = el('accountPendingBox');
+    const wrap = el('accountSignupWrap');
+    if (pending) pending.hidden = true;
+    if (wrap) wrap.hidden = false;
+  }
+
+  function renderProfile() {
+    const account = sessionAccount();
+    const section = el('profile');
+    if (section) section.hidden = !account;
+    const navLink = el('navProfile');
+    if (navLink) navLink.hidden = !account;
+    if (!account) return;
+    const school = MT.schoolById(account.schoolId);
+    if (!school) return;
+    const profile = MT.schoolProfile(school.id);
+    const badge = el('profileSchoolBadge');
+    if (badge) badge.textContent = school.name;
+
+    const summary = el('profileSummary');
+    if (summary) {
+      summary.innerHTML = [
+        ['المدرسة', school.name],
+        ['مدير المدرسة / المسؤول', account.managerName || school.contact || '—'],
+        ['البريد الإلكتروني', account.email],
+        ['رقم الواتساب', account.whatsapp || '—']
+      ].map((row) => (
+        '<div class="profile-summary-row"><span>' + esc(row[0]) + '</span><span dir="auto">' + esc(row[1]) + '</span></div>'
+      )).join('');
+    }
+
+    const stats = el('profileStats');
+    if (stats && profile) {
+      stats.innerHTML = [
+        '<div class="stat-card"><strong>#' + esc(profile.rank) + '</strong><span>الترتيب من ' + esc(profile.totalSchools) + ' مدرسة</span></div>',
+        '<div class="stat-card"><strong>' + esc(profile.points.total) + '</strong><span>مجموع النقاط</span></div>',
+        '<div class="stat-card"><strong>' + esc(profile.points.competitions) + '</strong><span>نقاط المسابقات (' + esc(profile.approved) + ' مشاركة)</span></div>',
+        '<div class="stat-card"><strong>' + esc(profile.points.campaigns) + '</strong><span>نقاط الحملات التوعوية (' + esc(profile.campaignsCount) + ' حملة)</span></div>'
+      ].join('');
+    }
+
+    // تعبئة نموذج البروفايل دون إزعاج الحقل الذي يكتب فيه المستخدم
+    const fill = (id, value) => {
+      const input = el(id);
+      if (input && document.activeElement !== input) input.value = value == null ? '' : String(value);
+    };
+    fill('profileManager', account.managerName || school.contact || '');
+    fill('profileCity', account.city || (school.city !== 'غير محدد' ? school.city : ''));
+    fill('profileWhatsapp', account.whatsapp || '');
+    fill('profileBio', account.bio || '');
+    const bioCount = el('profileBioCount');
+    const bio = el('profileBio');
+    if (bioCount && bio) bioCount.textContent = bio.value.length;
+
+    const wrap = el('profileCampaigns');
+    if (wrap) {
+      const mine = MT.campaigns()
+        .filter((c) => c.schoolId === school.id)
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      wrap.innerHTML = mine.length ? mine.map((c) => (
+        '<div class="profile-item">' +
+          '<span>' + esc(c.title) + ' <span class="muted">• ' + esc(c.activityType) + '</span></span>' +
+          '<span>' + statusPill(c.status) +
+          (c.status === 'approved' ? ' <span class="points-badge">+' + esc(c.pointsAwarded) + '</span>' : '') + '</span>' +
+        '</div>'
+      )).join('') : '<div class="empty-state">لم ترسل حملات بعد. أرسل حملة توعوية أو تطوعية من قسم الحملات التطوعية.</div>';
+    }
   }
 
   function applySchoolPreset() {
@@ -161,25 +227,15 @@
     }
   }
 
-  function fillSchoolLoginSelect() {
-    const select = el('schoolLoginSelect');
-    if (!select) return;
-    const current = select.value;
-    const list = MT.schools().slice().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-    select.innerHTML = '<option value="">— اختر مدرستك —</option>' + list.map((s) => (
-      '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — ' + esc(s.city) + '</option>'
-    )).join('');
-    if (current && MT.schoolById(current)) select.value = current;
-  }
-
   function syncSessionUI() {
-    if (readSchoolId() && !sessionSchool()) writeSchoolId('');
-    const school = sessionSchool();
+    if (sessionAccount() && !sessionSchool()) MT.logoutAccount();
+    const account = sessionAccount();
+    const school = account ? MT.schoolById(account.schoolId) : null;
 
     const loginBtn = el('loginBtn');
     if (loginBtn) {
       loginBtn.textContent = school ? shorten(school.name, 16) : 'دخول';
-      loginBtn.title = school ? ('مسجّل دخولك باسم ' + school.name) : 'دخول المدرسة أو المشرف';
+      loginBtn.title = school ? ('مسجّل دخولك باسم ' + school.name) : 'تسجيل مدرسة أو دخول';
     }
 
     const pill = el('schoolSessionPill');
@@ -205,10 +261,15 @@
     if (box) box.hidden = !school;
     if (forms) forms.hidden = !!school;
     const nameEl = el('sessionSchoolName');
-    if (nameEl && school) nameEl.textContent = school.name;
+    if (nameEl && account) nameEl.textContent = account.schoolName;
 
-    fillSchoolLoginSelect();
+    if (school) {
+      const pending = el('accountPendingBox');
+      if (pending) pending.hidden = true;
+    }
+
     applySchoolPreset();
+    renderProfile();
   }
 
   /* ----------------------------- نافذة الدخول ----------------------------- */
@@ -245,7 +306,7 @@
     syncPinLockUI();
     const focusTarget = tab === 'admin'
       ? el('adminPin')
-      : (sessionSchool() ? el('modalSchoolLogout') : el('schoolLoginSelect'));
+      : (sessionSchool() ? el('modalGoProfile') : el('signupSchoolName'));
     window.setTimeout(() => {
       if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
     }, 30);
@@ -256,7 +317,9 @@
     if (!modal || modal.hidden) return;
     modal.hidden = true;
     document.body.classList.remove('modal-open');
-    clearErrors(el('schoolForm'));
+    clearErrors(el('accountSignupForm'));
+    clearErrors(el('accountLoginForm'));
+    clearErrors(el('profileForm'));
     stopPinTimer();
     const pin = el('adminPin');
     if (pin) pin.value = '';
@@ -413,7 +476,7 @@
     });
 
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="5"><div class="empty-state">لا توجد نتائج مطابقة للبحث.</div></td></tr>';
+      body.innerHTML = '<tr><td colspan="6"><div class="empty-state">لا توجد نتائج مطابقة للبحث.</div></td></tr>';
       return;
     }
 
@@ -423,9 +486,10 @@
       return [
         '<tr>',
         '  <td><span class="rank-badge' + rankClass + '">' + rank + '</span></td>',
-        '  <td><strong>' + esc(row.school.name) + '</strong></td>',
+        '  <td><button class="link-btn" type="button" data-profile="' + esc(row.school.id) + '">' + esc(row.school.name) + '</button></td>',
         '  <td>' + esc(row.school.city) + '</td>',
         '  <td>' + esc(row.approved) + '</td>',
+        '  <td>' + esc(row.campaigns) + '</td>',
         '  <td><span class="pts-val">' + esc(row.points) + '</span></td>',
         '</tr>'
       ].join('');
@@ -454,7 +518,7 @@
       const st = MT.schoolStats(school.id);
       return [
         '<tr>',
-        '  <td><strong>' + esc(school.name) + '</strong></td>',
+        '  <td><button class="link-btn" type="button" data-profile="' + esc(school.id) + '">' + esc(school.name) + '</button></td>',
         '  <td>' + esc(school.city) + '</td>',
         '  <td>' + esc(school.contact || '—') + '</td>',
         '  <td><span class="pts-val">' + esc(st.points) + '</span></td>',
@@ -550,26 +614,6 @@
     toast('تم إرسال طلب المشاركة، وسيُراجع من لوحة المشرف.');
   }
 
-  function handleSchoolSubmit(event) {
-    event.preventDefault();
-    const form = event.target;
-    clearErrors(form);
-
-    const result = MT.addSchool({
-      name: el('schoolName').value,
-      city: el('schoolCity').value,
-      contact: el('schoolContact').value,
-      phone: el('schoolPhone').value
-    });
-    if (!result.ok) {
-      showFormError(SCHOOL_FIELDS[result.field] || null, result.message);
-      return;
-    }
-    form.reset();
-    setSchoolSession(result.item.id);
-    closeLoginModal();
-  }
-
   /* --------------------------- الحملات التطوعية --------------------------- */
   function fillCampaignTypes() {
     const select = el('campaignType');
@@ -579,6 +623,17 @@
       '<option value="' + esc(type) + '">' + esc(type) + '</option>'
     )).join('');
     if (current) select.value = current;
+    updateCampaignPointsHint();
+  }
+
+  function updateCampaignPointsHint() {
+    const type = el('campaignType');
+    const hint = el('campaignPointsHint');
+    if (!type || !hint) return;
+    const points = MT.campaignPointsFor(type.value);
+    hint.textContent = points
+      ? 'نقاط الحملة عند اعتماد المشرف: +' + points + ' نقطة للمدرسة.'
+      : 'اختر نوع الحملة لمعرفة نقاطها عند الاعتماد.';
   }
 
   function encodeImage(img, maxSide) {
@@ -724,7 +779,7 @@
     state.campaignImages = [];
     renderCampaignPreviews();
     updateCounters();
-    toast('تم إرسال الحملة للمشرف، وستظهر في المعرض بعد اعتمادها.');
+    toast('تم إرسال الحملة للمشرف، وستظهر في المعرض بعد اعتمادها وتُضاف نقاطها للمدرسة.');
   }
 
   function renderCampaigns() {
@@ -743,10 +798,13 @@
       const school = MT.schoolById(c.schoolId);
       const cover = c.images.length ? c.images[0] : '';
       const meta = [
-        '<span class="card-meta-item" title="المدرسة">🏫 ' + esc(school ? school.name : 'مدرسة') + '</span>',
+        '<span class="card-meta-item" title="المدرسة">🏫 ' + (school
+          ? '<button class="link-btn" type="button" data-profile="' + esc(school.id) + '">' + esc(school.name) + '</button>'
+          : 'مدرسة') + '</span>',
         c.date ? '<span class="card-meta-item" title="تاريخ الحملة">📅 ' + esc(MT.formatDate(c.date)) + '</span>' : '',
         c.location ? '<span class="card-meta-item" title="مكان الحملة">📍 ' + esc(c.location) + '</span>' : '',
-        c.participants ? '<span class="card-meta-item" title="عدد المشاركين">👥 ' + esc(c.participants) + ' مشارك</span>' : ''
+        c.participants ? '<span class="card-meta-item" title="عدد المشاركين">👥 ' + esc(c.participants) + ' مشارك</span>' : '',
+        c.pointsAwarded ? '<span class="card-meta-item" title="نقاط الحملة">🏅 +' + esc(c.pointsAwarded) + ' نقطة للمدرسة</span>' : ''
       ].join('');
       const extra = c.images.length > 1
         ? '<div class="admin-campaign-images">' + c.images.slice(1).map((src) => (
@@ -768,6 +826,191 @@
         '</article>'
       ].join('');
     }).join('');
+  }
+
+  /* --------------------------- البروفايل العام وآخر الصور --------------------------- */
+  let lastProfileFocus = null;
+
+  function openProfileModal(schoolId) {
+    const profile = MT.schoolProfile(schoolId);
+    if (!profile) {
+      toast('المدرسة غير موجودة.');
+      return;
+    }
+    const modal = el('profileModal');
+    const body = el('profileModalBody');
+    if (!modal || !body) return;
+    lastProfileFocus = document.activeElement;
+    body.innerHTML = renderPublicProfile(profile);
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    const closeBtn = modal.querySelector('.modal-close');
+    if (closeBtn) window.setTimeout(() => closeBtn.focus(), 30);
+  }
+
+  function closeProfileModal() {
+    const modal = el('profileModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    const login = el('loginModal');
+    if (!login || login.hidden) document.body.classList.remove('modal-open');
+    if (lastProfileFocus && typeof lastProfileFocus.focus === 'function') lastProfileFocus.focus();
+  }
+
+  function renderPublicProfile(profile) {
+    const school = profile.school;
+    const bio = profile.account && profile.account.bio
+      ? profile.account.bio
+      : 'مدرسة مشاركة في منصة «مدرستي تتنافس» في المسارات التنافسية والحملات التوعوية والتطوعية.';
+    const manager = profile.account && profile.account.managerName ? profile.account.managerName : (school.contact || '');
+    const meta = [
+      '<span class="card-meta-item" title="المدينة">📍 ' + esc(school.city) + '</span>',
+      manager ? '<span class="card-meta-item" title="مدير المدرسة">👤 ' + esc(manager) + '</span>' : '',
+      '<span class="card-meta-item" title="الترتيب">🏆 الترتيب #' + esc(profile.rank) + ' من ' + esc(profile.totalSchools) + '</span>'
+    ].join('');
+    const campaigns = profile.campaigns.length ? profile.campaigns.map((c) => {
+      const cover = c.images.length
+        ? '<img src="' + esc(c.images[0]) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
+        : '<div class="campaign-cover campaign-cover--empty" aria-hidden="true">🌱</div>';
+      const extra = c.images.length > 1
+        ? '<div class="admin-campaign-images">' + c.images.slice(1).map((src) => (
+            '<img src="' + esc(src) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
+          )).join('') + '</div>'
+        : '';
+      return [
+        '<article class="profile-campaign">',
+        cover,
+        '<div>',
+        '  <span class="badge-track">' + esc(c.activityType) + '</span>',
+        '  <h5>' + esc(c.title) + '</h5>',
+        '  <p>' + esc(c.description) + '</p>',
+        '  <div class="card-meta">',
+        '    <span class="card-meta-item">🏅 +' + esc(c.pointsAwarded) + ' نقطة</span>',
+        c.date ? '    <span class="card-meta-item">📅 ' + esc(MT.formatDate(c.date)) + '</span>' : '',
+        c.location ? '    <span class="card-meta-item">📍 ' + esc(c.location) + '</span>' : '',
+        '  </div>',
+        extra,
+        '</div>',
+        '</article>'
+      ].join('');
+    }).join('') : '<div class="empty-state">لا توجد حملات منشورة لهذه المدرسة بعد.</div>';
+    const participations = profile.participations.length ? profile.participations.map((p) => (
+      '<div class="profile-item">' +
+        '<span>' + esc(p.studentName) + (p.grade ? ' <span class="muted">• ' + esc(p.grade) + '</span>' : '') + '</span>' +
+        '<span>' + esc(p.challenge ? p.challenge.title : 'مسابقة') +
+        ' <span class="points-badge">+' + esc(p.pointsAwarded) + '</span></span>' +
+      '</div>'
+    )).join('') : '<div class="empty-state">لا توجد مشاركات معتمدة لهذه المدرسة بعد.</div>';
+
+    return [
+      '<div class="profile-hero">',
+      '  <div class="profile-avatar" aria-hidden="true">🏫</div>',
+      '  <div class="profile-hero-body">',
+      '    <h3>' + esc(school.name) + '</h3>',
+      '    <div class="card-meta">' + meta + '</div>',
+      '    <p class="profile-bio">' + esc(bio) + '</p>',
+      '    <div class="profile-badges">',
+      '      <span class="profile-badge profile-badge--total">' + esc(profile.points.total) + ' نقطة</span>',
+      '      <span class="profile-badge">نقاط المسابقات: ' + esc(profile.points.competitions) + '</span>',
+      '      <span class="profile-badge">نقاط الحملات التوعوية: ' + esc(profile.points.campaigns) + '</span>',
+      '    </div>',
+      '  </div>',
+      '</div>',
+      '<h4 class="profile-heading">الحملات المنشورة <span class="status-pill status-approved">' + esc(profile.campaignsCount) + ' حملة</span></h4>',
+      '<div class="profile-campaigns">' + campaigns + '</div>',
+      '<h4 class="profile-heading">الإنجازات في المسابقات <span class="status-pill status-approved">' + esc(profile.approved) + ' مشاركة</span></h4>',
+      '<div class="profile-list">' + participations + '</div>'
+    ].join('');
+  }
+
+  function renderLatestImages() {
+    const wrap = el('latestImages');
+    if (!wrap) return;
+    const list = MT.latestCampaignImages(6);
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-state latest-empty">لم تُنشر صور حملات بعد. ستظهر هنا آخر 6 صور عند اعتماد حملات المدارس.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map((item) => (
+      '<button class="latest-card" type="button" data-profile="' + esc(item.schoolId) + '" aria-label="فتح بروفايل ' + esc(item.schoolName) + '">' +
+        '<img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" loading="lazy" />' +
+        '<span class="latest-caption"><strong>' + esc(item.schoolName) + '</strong><span>' + esc(item.title) + '</span></span>' +
+      '</button>'
+    )).join('');
+  }
+
+  function handleAccountSignup(event) {
+    event.preventDefault();
+    const form = event.target;
+    clearErrors(form);
+    const result = MT.registerAccount({
+      schoolName: el('signupSchoolName').value,
+      managerName: el('signupManagerName').value,
+      city: el('signupCity').value,
+      email: el('signupEmail').value,
+      whatsapp: el('signupWhatsapp').value,
+      password: el('signupPassword').value
+    });
+    if (!result.ok) {
+      showFormError(result.field || null, result.message);
+      return;
+    }
+    form.reset();
+    showAccountPending(result.item);
+    toast('وصل طلب التسجيل للمشرف. انتظر كود الدخول ثم أدخله هنا.');
+  }
+
+  function handleAccountLogin(event) {
+    event.preventDefault();
+    const form = event.target;
+    clearErrors(form);
+    const email = el('accountLoginEmail').value;
+    const secret = el('accountLoginSecret').value;
+    const result = MT.loginAccount(email, secret);
+    if (!result.ok) {
+      if (result.field) fieldError(result.field, result.message);
+      toast(result.message);
+      return;
+    }
+    const pwd = el('accountLoginSecret');
+    if (pwd) pwd.value = '';
+    form.reset();
+    resetAccountForms();
+    afterSchoolLogin();
+  }
+
+  function afterSchoolLogin() {
+    clearErrors(el('registerForm'));
+    fillSelects();
+    syncSessionUI();
+    closeLoginModal();
+    const school = sessionSchool();
+    if (school) {
+      toast('تم دخول المدرسة: ' + school.name);
+      const section = el('profile');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        flash(section);
+      }
+    }
+  }
+
+  function handleProfileSave(event) {
+    event.preventDefault();
+    const form = event.target;
+    clearErrors(form);
+    const result = MT.updateAccountProfile({
+      managerName: el('profileManager').value,
+      city: el('profileCity').value,
+      whatsapp: el('profileWhatsapp').value,
+      bio: el('profileBio').value
+    });
+    if (!result.ok) {
+      showFormError(result.field || null, result.message);
+      return;
+    }
+    renderProfile();
+    toast('تم حفظ بيانات البروفايل.');
   }
 
   /* ------------------------------- المشرف ------------------------------- */
@@ -798,7 +1041,7 @@
   }
 
   function setAdminTab(tab) {
-    state.adminTab = tab === 'campaigns' ? 'campaigns' : 'participations';
+    state.adminTab = (tab === 'campaigns' || tab === 'accounts') ? tab : 'participations';
     document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
       const active = btn.dataset.adminTab === state.adminTab;
       btn.classList.toggle('active', active);
@@ -806,8 +1049,10 @@
     });
     const p1 = el('adminPanelParticipations');
     const p2 = el('adminPanelCampaigns');
+    const p3 = el('adminPanelAccounts');
     if (p1) p1.hidden = state.adminTab !== 'participations';
     if (p2) p2.hidden = state.adminTab !== 'campaigns';
+    if (p3) p3.hidden = state.adminTab !== 'accounts';
   }
 
   function renderAdminParticipations() {
@@ -869,6 +1114,9 @@
         c.date ? 'تاريخ الحملة: ' + MT.formatDate(c.date) : '',
         c.location ? 'المكان: ' + c.location : '',
         c.participants ? c.participants + ' مشارك' : '',
+        c.status === 'approved'
+          ? 'النقاط المضافة: +' + (Number(c.pointsAwarded) || 0)
+          : 'النقاط عند الاعتماد: +' + MT.campaignPointsFor(c.activityType),
         'أُرسلت: ' + MT.formatDate(c.createdAt)
       ].filter(Boolean).map((bit) => esc(bit)).join(' • ');
       const images = c.images.length
@@ -897,14 +1145,69 @@
     }).join('');
   }
 
+  function renderAdminAccounts() {
+    const wrap = el('adminAccountList');
+    if (!wrap) return;
+    let list = MT.accounts()
+      .slice()
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (state.adminAccountStatus !== 'all') {
+      list = list.filter((a) => a.status === state.adminAccountStatus);
+    }
+
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty-state">لا توجد طلبات تسجيل في هذه القائمة.</div>';
+      return;
+    }
+
+    wrap.innerHTML = list.map((a) => {
+      const metaBits = [
+        a.managerName ? 'المسؤول: ' + a.managerName : '',
+        a.city ? 'المدينة: ' + a.city : '',
+        'البريد: ' + a.email,
+        a.whatsapp ? 'واتساب: ' + a.whatsapp : '',
+        'أُرسل: ' + MT.formatDate(a.createdAt)
+      ].filter(Boolean).map((bit) => esc(bit)).join(' • ');
+      const codeBox = a.status === 'approved'
+        ? '<div class="account-code">كود الدخول: <code dir="ltr">' + esc(a.code) + '</code>' +
+          '<button class="btn btn-outline btn-sm" type="button" data-copy-code="' + esc(a.code) + '">نسخ</button>' +
+          '<button class="btn btn-outline btn-sm" type="button" data-account-code="' + esc(a.id) + '">كود جديد</button></div>' +
+          '<div class="meta">' + (a.activated ? 'الحساب مفعّل ويدخل به صاحبه.' : 'لم يدخل صاحب الحساب بعد. أرسل الكود لمدير المدرسة.') + '</div>'
+        : (a.status === 'pending'
+            ? '<div class="meta">ينتظر مراجعتك. عند الموافقة يُنشأ كود من 6 أرقام ترسله لمدير المدرسة.</div>'
+            : '<div class="meta">طلب مرفوض. يمكن لصاحبه إعادة التسجيل بالبيانات نفسها.</div>');
+      const canApprove = a.status !== 'approved';
+      return [
+        '<div class="admin-item admin-item--campaign">',
+        '  <div class="admin-item-body">',
+        '    <h4>' + esc(a.schoolName) + (a.schoolId ? ' <span class="status-pill status-approved">مرتبط بمدرسة مسجلة</span>' : '') + '</h4>',
+        '    <div class="meta">' + metaBits + '</div>',
+        codeBox,
+        '  </div>',
+        '  <div class="side">',
+        '    ' + statusPill(a.status),
+        '    <div class="admin-actions">',
+        canApprove ? '      <button class="btn btn-secondary btn-sm" type="button" data-account-approve="' + esc(a.id) + '">موافقة وإنشاء كود</button>' : '',
+        a.status !== 'rejected' ? '      <button class="btn btn-outline btn-sm" type="button" data-account-reject="' + esc(a.id) + '">رفض</button>' : '',
+        '      <button class="btn btn-outline btn-sm" type="button" data-account-remove="' + esc(a.id) + '">حذف</button>',
+        '    </div>',
+        '  </div>',
+        '</div>'
+      ].join('');
+    }).join('');
+  }
+
   function renderAdmin() {
     if (!state.adminUnlocked) return;
     const tcp = el('tabCountParticipations');
     const tcc = el('tabCountCampaigns');
+    const tca = el('tabCountAccounts');
     if (tcp) tcp.textContent = MT.participations().length;
     if (tcc) tcc.textContent = MT.campaigns().length;
+    if (tca) tca.textContent = MT.accounts().filter((a) => a.status === 'pending').length;
     renderAdminParticipations();
     renderAdminCampaigns();
+    renderAdminAccounts();
     setAdminTab(state.adminTab);
   }
 
@@ -985,48 +1288,115 @@
       btn.addEventListener('click', closeLoginModal);
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeLoginModal();
+      if (event.key === 'Escape') {
+        closeProfileModal();
+        closeLoginModal();
+      }
       trapModalFocus(event);
     });
     document.querySelectorAll('[data-login-tab]').forEach((btn) => {
       btn.addEventListener('click', () => setLoginTab(btn.dataset.loginTab));
     });
 
-    // دخول مدرسة مسجلة
-    const schoolLoginForm = el('schoolLoginForm');
-    if (schoolLoginForm) {
-      schoolLoginForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const select = el('schoolLoginSelect');
-        const id = select ? select.value : '';
-        if (!id || !MT.schoolById(id)) {
-          toast('اختر مدرستك من القائمة أولًا.');
-          if (select) select.focus();
-          return;
-        }
-        setSchoolSession(id);
-        closeLoginModal();
+    // تسجيل مدرسة جديدة (حساب مدير المدرسة)
+    const signupForm = el('accountSignupForm');
+    if (signupForm) {
+      signupForm.addEventListener('submit', handleAccountSignup);
+      signupForm.addEventListener('input', (event) => {
+        if (SIGNUP_FIELDS.indexOf(event.target.id) !== -1) fieldError(event.target.id, '');
+      });
+    }
+    const signupAgain = el('accountSignupAgain');
+    if (signupAgain) {
+      signupAgain.addEventListener('click', () => {
+        resetAccountForms();
+        const first = el('signupSchoolName');
+        if (first) first.focus();
       });
     }
 
-    // إضافة مدرسة جديدة
-    const schoolForm = el('schoolForm');
-    if (schoolForm) {
-      schoolForm.addEventListener('submit', handleSchoolSubmit);
-      schoolForm.addEventListener('input', (event) => {
-        const key = Object.keys(SCHOOL_FIELDS).find((k) => SCHOOL_FIELDS[k] === event.target.id);
-        if (key) fieldError(event.target.id, '');
+    // دخول المدرسة بالكود أو كلمة المرور
+    const accountLoginForm = el('accountLoginForm');
+    if (accountLoginForm) {
+      accountLoginForm.addEventListener('submit', handleAccountLogin);
+      accountLoginForm.addEventListener('input', (event) => {
+        if (ACCOUNT_LOGIN_FIELDS.indexOf(event.target.id) !== -1) fieldError(event.target.id, '');
+      });
+    }
+
+    const modalGoProfile = el('modalGoProfile');
+    if (modalGoProfile) {
+      modalGoProfile.addEventListener('click', () => {
+        closeLoginModal();
+        const section = el('profile');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          flash(section);
+        }
       });
     }
 
     const modalLogout = el('modalSchoolLogout');
     if (modalLogout) {
       modalLogout.addEventListener('click', () => {
-        setSchoolSession('');
+        MT.logoutAccount();
         closeLoginModal();
+        syncSessionUI();
         toast('تم تسجيل خروج المدرسة.');
       });
     }
+
+    // نموذج بروفايل المدرسة
+    const profileForm = el('profileForm');
+    if (profileForm) {
+      profileForm.addEventListener('submit', handleProfileSave);
+      profileForm.addEventListener('input', (event) => {
+        if (PROFILE_FIELDS.indexOf(event.target.id) !== -1) fieldError(event.target.id, '');
+        const bio = el('profileBio');
+        const count = el('profileBioCount');
+        if (bio && count) count.textContent = bio.value.length;
+      });
+    }
+    const profileView = el('profileViewPublic');
+    if (profileView) {
+      profileView.addEventListener('click', () => {
+        const school = sessionSchool();
+        if (school) openProfileModal(school.id);
+      });
+    }
+
+    // فتح بروفايل المدرسة العام من لوحة الترتيب والمدارس والصور والحملات
+    const latestWrap = el('latestImages');
+    if (latestWrap) {
+      latestWrap.addEventListener('click', (event) => {
+        const card = event.target.closest('[data-profile]');
+        if (card) openProfileModal(card.dataset.profile);
+      });
+    }
+    const leaderBody = el('leaderboardBody');
+    if (leaderBody) {
+      leaderBody.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-profile]');
+        if (btn) openProfileModal(btn.dataset.profile);
+      });
+    }
+    const schoolsBody = el('schoolsBody');
+    if (schoolsBody) {
+      schoolsBody.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-profile]');
+        if (btn) openProfileModal(btn.dataset.profile);
+      });
+    }
+    const galleryWrap = el('campaignsGallery');
+    if (galleryWrap) {
+      galleryWrap.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-profile]');
+        if (btn) openProfileModal(btn.dataset.profile);
+      });
+    }
+    document.querySelectorAll('[data-close-profile]').forEach((btn) => {
+      btn.addEventListener('click', closeProfileModal);
+    });
 
     // نموذج الحملة التطوعية
     const campaignForm = el('campaignForm');
@@ -1042,8 +1412,11 @@
         clearErrors(campaignForm);
         renderCampaignPreviews();
         window.setTimeout(updateCounters, 0);
+        window.setTimeout(updateCampaignPointsHint, 0);
       });
     }
+    const campaignType = el('campaignType');
+    if (campaignType) campaignType.addEventListener('change', updateCampaignPointsHint);
     const campaignImages = el('campaignImages');
     if (campaignImages) campaignImages.addEventListener('change', handleCampaignImages);
     const previews = el('campaignPreviews');
@@ -1103,15 +1476,66 @@
         const remove = event.target.closest('[data-campaign-remove]');
 
         if (approve) {
-          afterAdminAction(MT.approveCampaign(approve.dataset.campaignApprove), 'تم اعتماد الحملة ونشرها في المعرض.');
+          afterAdminAction(MT.approveCampaign(approve.dataset.campaignApprove), 'تم اعتماد الحملة ونشرها في المعرض وإضافة نقاطها للمدرسة.');
           return;
         }
         if (reject) {
-          afterAdminAction(MT.rejectCampaign(reject.dataset.campaignReject), 'تم رفض الحملة.');
+          afterAdminAction(MT.rejectCampaign(reject.dataset.campaignReject), 'تم رفض الحملة بدون إضافة نقاط.');
           return;
         }
         if (remove) {
           afterAdminAction(MT.removeCampaign(remove.dataset.campaignRemove), 'تم حذف الحملة.');
+        }
+      });
+    }
+
+    // طلبات تسجيل المدارس وبروفايلاتها
+    const accountAdminFilter = el('accountAdminFilter');
+    if (accountAdminFilter) {
+      accountAdminFilter.addEventListener('change', (event) => {
+        state.adminAccountStatus = event.target.value;
+        renderAdminAccounts();
+      });
+    }
+
+    const adminAccountList = el('adminAccountList');
+    if (adminAccountList) {
+      adminAccountList.addEventListener('click', (event) => {
+        if (!state.adminUnlocked) return;
+        const approve = event.target.closest('[data-account-approve]');
+        const reject = event.target.closest('[data-account-reject]');
+        const remove = event.target.closest('[data-account-remove]');
+        const regen = event.target.closest('[data-account-code]');
+        const copy = event.target.closest('[data-copy-code]');
+
+        if (approve) {
+          const res = MT.approveAccount(approve.dataset.accountApprove);
+          afterAdminAction(res, res.ok
+            ? 'تمت الموافقة على التسجيل. كود الدخول: ' + res.code + ' — أرسله لمدير المدرسة.'
+            : '');
+          return;
+        }
+        if (reject) {
+          afterAdminAction(MT.rejectAccount(reject.dataset.accountReject), 'تم رفض طلب التسجيل بدون إنشاء حساب.');
+          return;
+        }
+        if (remove) {
+          afterAdminAction(MT.removeAccount(remove.dataset.accountRemove), 'تم حذف طلب التسجيل.');
+          return;
+        }
+        if (regen) {
+          const res = MT.refreshAccountCode(regen.dataset.accountCode);
+          afterAdminAction(res, res.ok ? 'تم إنشاء كود دخول جديد: ' + res.code : '');
+          return;
+        }
+        if (copy) {
+          const code = copy.dataset.copyCode || '';
+          const done = () => toast('تم نسخ الكود: ' + code);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done, () => toast('الكود: ' + code));
+          } else {
+            toast('الكود: ' + code);
+          }
         }
       });
     }
@@ -1289,6 +1713,7 @@
     renderSchools();
     fillSelects();
     renderCampaigns();
+    renderLatestImages();
     renderAdminGate();
     syncSessionUI();
     updateCounters();
@@ -1297,6 +1722,7 @@
   function init() {
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
+    try { localStorage.removeItem(LEGACY_SCHOOL_KEY); } catch (err) { /* التخزين معطل */ }
     state.adminUnlocked = MT.hasAdminSession();
     fillCampaignTypes();
     bindEvents();

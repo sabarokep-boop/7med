@@ -978,3 +978,117 @@ textarea:focus-visible, .btn:focus-visible, label.btn:focus-visible {
 .modal-card.shake { animation: lockShake 0.35s ease; }
 body.modal-open { overflow: hidden; }
 .toast { z-index: 970; }
+
+/* =============================================================
+   بروفايل المدرسة • آخر صور الحملات • حسابات المدارس
+   ============================================================= */
+.modal-subtitle { font-size: 0.95rem; font-weight: 800; color: var(--text); margin: 0.6rem 0 0; }
+.account-pending {
+  margin: 0.8rem 0 0; padding: 0.9rem 1rem; border: 1px solid var(--success);
+  border-radius: var(--radius-sm); background: var(--success-bg); color: var(--text);
+  font-size: 0.86rem; font-weight: 700; display: flex; flex-direction: column; gap: 0.35rem;
+}
+.account-pending[hidden] { display: none; }
+.account-pending .link-btn { align-self: flex-start; font-size: 0.8rem; }
+.session-box .session-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.link-btn {
+  background: none; border: none; padding: 0; font: inherit; font-weight: 800;
+  color: var(--violet-deep); cursor: pointer; text-align: right;
+  text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--violet); }
+
+/* آخر صور الحملات في الصفحة الرئيسية */
+.latest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.latest-card {
+  position: relative; display: block; padding: 0; aspect-ratio: 4 / 3; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+  cursor: pointer; box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.latest-card:hover { transform: translateY(-3px); border-color: var(--violet); box-shadow: var(--shadow-md); }
+.latest-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.latest-caption {
+  position: absolute; inset: auto 0 0 0; display: flex; flex-direction: column; gap: 0.12rem;
+  padding: 0.7rem 0.85rem; text-align: right; color: #ffffff; font-size: 0.8rem;
+  background: linear-gradient(to top, rgba(4, 18, 22, 0.9), rgba(4, 18, 22, 0));
+}
+.latest-caption strong { font-size: 0.9rem; font-weight: 800; }
+.latest-caption span { opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.latest-empty { grid-column: 1 / -1; }
+
+/* بروفايل المدرسة (الخاص والعام) */
+.profile-summary { display: grid; gap: 0.4rem; margin: 0.9rem 0 0; }
+.profile-summary-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap;
+  padding: 0.45rem 0.65rem; border-radius: 10px; background: var(--violet-soft);
+  font-size: 0.84rem; font-weight: 700; color: var(--text);
+}
+.profile-summary-row span:last-child { color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+.stat-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin: 0.8rem 0 1rem; }
+.stat-card {
+  display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--violet-soft);
+}
+.stat-card strong { font-size: 1.2rem; font-weight: 900; color: var(--violet-deep); }
+.stat-card span { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+.profile-modal-card { width: min(760px, 100%); }
+.profile-hero { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.profile-avatar {
+  width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+  font-size: 1.9rem; background: var(--grad-brand); flex: 0 0 auto;
+}
+.profile-hero-body { flex: 1 1 260px; min-width: 0; }
+.profile-hero-body h3 { font-size: 1.25rem; font-weight: 900; color: var(--text); margin-bottom: 0.25rem; }
+.profile-bio { font-size: 0.88rem; color: var(--muted); margin: 0.6rem 0; max-width: 70ch; }
+.profile-badges { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.profile-badge {
+  padding: 0.28rem 0.7rem; border-radius: 999px; background: var(--violet-soft);
+  border: 1px solid var(--border); color: var(--text); font-size: 0.78rem; font-weight: 800;
+}
+.profile-badge--total { background: var(--grad-gold); color: #3a2400; border-color: transparent; }
+.profile-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  margin: 1.3rem 0 0.7rem; font-size: 1rem; font-weight: 800; color: var(--text);
+}
+.profile-campaigns { display: grid; gap: 0.7rem; }
+.profile-campaign {
+  display: grid; grid-template-columns: 128px 1fr; gap: 0.8rem; align-items: start;
+  padding: 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+}
+.profile-campaign img, .profile-campaign .campaign-cover {
+  width: 100%; height: 92px; margin: 0; border-radius: 10px; object-fit: cover; display: block;
+}
+.profile-campaign .campaign-cover--empty { display: grid; place-items: center; font-size: 1.6rem; }
+.profile-campaign h5 { font-size: 0.92rem; font-weight: 800; color: var(--text); margin: 0.25rem 0 0.2rem; }
+.profile-campaign p { font-size: 0.82rem; color: var(--muted); margin: 0.2rem 0 0.35rem; }
+.profile-list { display: grid; gap: 0.5rem; }
+.profile-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.55rem 0.75rem; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--violet-soft); font-size: 0.84rem; font-weight: 700; color: var(--text);
+}
+.profile-item .muted { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+
+/* عرض كود الدخول في لوحة المشرف */
+.account-code {
+  display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+  margin-top: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 10px;
+  background: var(--gold-soft); border: 1px solid var(--gold); color: var(--text);
+  font-weight: 800; font-size: 0.84rem;
+}
+.account-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem; letter-spacing: 0.16em; font-weight: 900; color: var(--gold); direction: ltr;
+}
+
+@media (max-width: 860px) {
+  .latest-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .latest-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .profile-campaign { grid-template-columns: 1fr; }
+  .profile-campaign img, .profile-campaign .campaign-cover { height: 150px; }
+  .stat-cards { grid-template-columns: 1fr 1fr; }
+}

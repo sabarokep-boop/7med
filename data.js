@@ -3,9 +3,10 @@
    -------------------------------------------------------------
    هيكل واحد واضح لكل شيء:
      schools        : المدارس
-     challenges     : المسابقات (لكل مسابقة مسار ونقاط وموعد)
-     participations : المشاركات (تربط مدرسة + مسابقة + طالب + حالة)
-     campaigns      : الحملات التطوعية (صور + وصف، ترسلها المدرسة ويراجعها المشرف)
+     challenges     : المسابقات التنافسية فقط (لكل مسابقة مسار ونقاط وموعد)
+     participations : المشاركات في المسابقات التنافسية (مدرسة + مسابقة + طالب + حالة)
+     campaigns      : الحملات التطوعية (تشجير وغيره: صور + وصف، ترسلها المدرسة،
+                      ويراجعها المشرف، وتحصل المدرسة على نقاط عند اعتمادها)
      pointsRules    : قواعد احتساب النقاط المعروضة
 
    كل قراءة/كتابة تمر من هنا، وتُحفظ في localStorage،
@@ -17,7 +18,7 @@ window.MT = (function () {
   'use strict';
 
   const STORAGE_KEY = 'mt_data_v1';
-  const VERSION = 3;
+  const VERSION = 5;
 
   // اسم المؤسسين المعتمد (يُفرض دائمًا مهما كان المحفوظ قديمًا)
   const FOUNDERS = 'محمد عبدالله بارشيد، محمد سرور بامزعب';
@@ -38,8 +39,23 @@ window.MT = (function () {
   const ADMIN_PIN_MAX = 12;
   const ADMIN_PIN_NEW_MIN = 6;
 
+  // حسابات المدارس (بروفايل المدرسة):
+  // - التسجيل بطلب يراجعه المشرف، ثم يُنشأ كود دخول من 6 أرقام يرسله المشرف لمدير المدرسة.
+  // - كلمة المرور تُحفظ مشفّرة (SHA-256 + salt) ولا تُحفظ كنص صريح.
+  // - جلسة الدخول موقّعة وتنتهي بعد 30 يومًا.
+  // - 5 محاولات دخول خاطئة = قفل مؤقت 60 ثانية.
+  const ACCOUNT_SESSION_KEY = 'mt_account_session';
+  const ACCOUNT_GUARD_KEY = 'mt_account_guard';
+  const ACCOUNT_SESSION_MS = 30 * 24 * 3600 * 1000;
+  const ACCOUNT_MAX_FAILS = 5;
+  const ACCOUNT_LOCK_MS = 60000;
+  const ACCOUNT_CODE_LEN = 6;
+  const PASSWORD_MIN = 6;
+  const PASSWORD_MAX = 72;
+  const EMAIL_MAX = 120;
+
   // حدود أمان لمنع ملف مستورد ضخم من تجميد الصفحة
-  const MAX_ITEMS = { schools: 300, participations: 5000, campaigns: 500 };
+  const MAX_ITEMS = { schools: 300, participations: 5000, campaigns: 500, accounts: 500 };
 
   const LIMITS = {
     schoolName: 80,
@@ -53,11 +69,17 @@ window.MT = (function () {
     campaignDescription: 800,
     campaignLocation: 60,
     campaignImages: 4,
-    imageDataMax: 350000
+    imageDataMax: 350000,
+    bio: 500
   };
 
-  // أنواع الحملات التطوعية المتاحة
+  // أنواع الحملات التطوعية المتاحة ونقاط كل نوع عند اعتماد المشرف
   const ACTIVITY_TYPES = ['تشجير', 'نظافة', 'توعية صحية', 'عمل تطوعي آخر'];
+  const CAMPAIGN_POINTS = { 'تشجير': 30, 'نظافة': 20, 'توعية صحية': 25, 'عمل تطوعي آخر': 15 };
+
+  function campaignPointsFor(type) {
+    return CAMPAIGN_POINTS[type] || 0;
+  }
 
   // الصور تُقبل فقط كـ data URL آمنة (png/jpeg/webp) وبحجم محدود
   const IMAGE_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -66,12 +88,12 @@ window.MT = (function () {
     return typeof value === 'string' && value.length <= LIMITS.imageDataMax && IMAGE_RE.test(value);
   }
 
+  // المسارات التنافسية فقط؛ أعمال التشجير والتطوع مكانها الحملات التطوعية
   const TRACKS = [
     'المنافسات العلمية',
     'منافسات اللغات',
     'الابتكار والتقنية',
-    'الثقافة والإبداع',
-    'المبادرات المجتمعية'
+    'الثقافة والإبداع'
   ];
 
   const STATUS_LABELS = {
@@ -153,16 +175,6 @@ window.MT = (function () {
           id: 'ct_8', track: 'الثقافة والإبداع', title: 'معرض الفنون التشكيلية',
           description: 'لوحة أو عمل تشكيلي حول هوية ساحل حضرموت، مع شرح قصير للعمل.',
           points: 20, deadline: '2027-02-18', type: 'فردي', venue: 'قاعة المعارض'
-        },
-        {
-          id: 'ct_9', track: 'المبادرات المجتمعية', title: 'مبادرة تشجير المدارس',
-          description: 'منظّمة فريق مدرسي لمبادرة تشجير مع خطة تنفيذ وأثر قابل للقياس.',
-          points: 30, deadline: '2027-02-25', type: 'فرق', venue: 'المدارس المشاركة'
-        },
-        {
-          id: 'ct_10', track: 'المبادرات المجتمعية', title: 'حملة التوعية الصحية',
-          description: 'حملة داخل المدرسة والحي المحيط تشمل مواد توعوية ويومًا مفتوحًا.',
-          points: 25, deadline: '2027-03-04', type: 'فرق', venue: 'المدارس المشاركة'
         }
       ],
 
@@ -171,21 +183,21 @@ window.MT = (function () {
         { id: 'pt_2', schoolId: 'sc_1', challengeId: 'ct_5', studentName: 'فريق المكلا الذكي', grade: 'الأول ثانوي', contact: '7XX XXX 202', notes: 'حل تطبيقي لإدارة المكتبة', status: 'approved', pointsAwarded: 40, createdAt: '2026-11-22T11:05:00.000Z' },
         { id: 'pt_3', schoolId: 'sc_2', challengeId: 'ct_3', studentName: 'أمل بامطرف', grade: 'الثالث ثانوي', contact: '7XX XXX 203', notes: '', status: 'approved', pointsAwarded: 25, createdAt: '2026-11-24T08:40:00.000Z' },
         { id: 'pt_4', schoolId: 'sc_3', challengeId: 'ct_2', studentName: 'سالم برك', grade: 'الثاني ثانوي', contact: '7XX XXX 204', notes: '', status: 'approved', pointsAwarded: 25, createdAt: '2026-11-25T13:20:00.000Z' },
-        { id: 'pt_5', schoolId: 'sc_4', challengeId: 'ct_9', studentName: 'فريق الديس الأخضر', grade: 'متنوع', contact: '7XX XXX 205', notes: '٢٠٠ شتلة', status: 'approved', pointsAwarded: 30, createdAt: '2026-11-27T10:00:00.000Z' },
         { id: 'pt_6', schoolId: 'sc_5', challengeId: 'ct_6', studentName: 'فريق غيل باوزير', grade: 'الأول ثانوي', contact: '7XX XXX 206', notes: '', status: 'pending', pointsAwarded: 0, createdAt: '2026-12-02T09:30:00.000Z' },
         { id: 'pt_7', schoolId: 'sc_2', challengeId: 'ct_4', studentName: 'ريم الشحرية', grade: 'الثاني ثانوي', contact: '7XX XXX 207', notes: '', status: 'pending', pointsAwarded: 0, createdAt: '2026-12-04T12:10:00.000Z' },
         { id: 'pt_8', schoolId: 'sc_3', challengeId: 'ct_7', studentName: 'بلقيس بن برك', grade: 'الثالث ثانوي', contact: '7XX XXX 208', notes: 'نص قصصي', status: 'pending', pointsAwarded: 0, createdAt: '2026-12-05T16:45:00.000Z' },
         { id: 'pt_9', schoolId: 'sc_1', challengeId: 'ct_8', studentName: 'نورة الصبان', grade: 'الأول ثانوي', contact: '7XX XXX 209', notes: '', status: 'rejected', pointsAwarded: 0, createdAt: '2026-11-30T07:25:00.000Z' }
       ],
 
-      // الحملات التطوعية: ترسلها المدرسة (صور + وصف) ويراجعها المشرف
+      // الحملات التطوعية: ترسلها المدرسة (صور + وصف) ويراجعها المشرف،
+      // وعند الاعتماد تنشر في المعرض وتحصل المدرسة على نقاط الحملة
       campaigns: [
         {
           id: 'cp_1', schoolId: 'sc_4', title: 'حملة تشجير الديس الشرقية',
           activityType: 'تشجير',
           description: 'غرس ٢٠٠ شتلة في ساحة المدرسة وشارك 40 طالبًا في الحملة مع أولياء الأمور.',
           location: 'ساحة مدرسة الديس الشرقية', date: '2026-11-26', participants: 40,
-          images: [], status: 'approved', reviewNote: '',
+          images: [], status: 'approved', pointsAwarded: 30, reviewNote: '',
           createdAt: '2026-11-26T10:00:00.000Z', reviewedAt: '2026-11-27T09:00:00.000Z'
         },
         {
@@ -193,18 +205,24 @@ window.MT = (function () {
           activityType: 'نظافة',
           description: 'نظّف الفريق الشارع المحيط بالمدرسة وجمع مخلفات الحي مع رسائل توعية للأهالي.',
           location: 'حي السوق — تريم', date: '2026-12-10', participants: 25,
-          images: [], status: 'pending', reviewNote: '',
+          images: [], status: 'pending', pointsAwarded: 0, reviewNote: '',
           createdAt: '2026-12-10T08:30:00.000Z'
         }
       ],
 
-      // قواعد مطابقة لسلوك المنصة الفعلي: نقاط كل مسابقة تُضاف كاملة عند الاعتماد
+      // حسابات المدارس: طلب تسجيل يراجعه المشرف ثم يحصل صاحبه على كود دخول.
+      // كل حساب مرتبط بمدرسة واحدة ويُستخدم لإنشاء بروفايل المدرسة ونشر الحملات.
+      accounts: [],
+
+      // قواعد مطابقة لسلوك المنصة الفعلي: نقاط كل مسابقة تُضاف كاملة عند الاعتماد،
+      // ونقاط الحملة التطوعية تُضاف للمدرسة عند اعتماد المشرف لها
       pointsRules: [
-        { id: 'pr_1', label: 'نقاط المسابقات', badge: '20 – 40 نقطة' },
-        { id: 'pr_2', label: 'اعتماد المشاركة', badge: '+ نقاط المسابقة' },
+        { id: 'pr_1', label: 'نقاط المسابقات التنافسية', badge: '20 – 40 نقطة' },
+        { id: 'pr_2', label: 'اعتماد المشاركة في المسابقة', badge: '+ نقاط المسابقة' },
         { id: 'pr_3', label: 'المشاركة قيد المراجعة', badge: '0 نقطة' },
         { id: 'pr_4', label: 'رفض المشاركة', badge: '0 نقطة' },
-        { id: 'pr_5', label: 'إضافة مدرسة جديدة', badge: '0 نقطة' }
+        { id: 'pr_5', label: 'اعتماد الحملة التطوعية', badge: '15 – 30 نقطة' },
+        { id: 'pr_6', label: 'إضافة مدرسة جديدة', badge: '0 نقطة' }
       ]
     };
   }
@@ -345,24 +363,83 @@ window.MT = (function () {
       seenC[id] = true;
       const status = STATUS_LABELS[c.status] ? c.status : 'pending';
       const type = cleanText(c.activityType, 40);
+      const activityType = ACTIVITY_TYPES.indexOf(type) !== -1 ? type : 'عمل تطوعي آخر';
       const campDate = cleanText(c.date, 10);
       const item = {
         id: id,
         schoolId: c.schoolId,
         title: title,
-        activityType: ACTIVITY_TYPES.indexOf(type) !== -1 ? type : 'عمل تطوعي آخر',
+        activityType: activityType,
         description: cleanText(c.description, LIMITS.campaignDescription),
         location: cleanText(c.location, LIMITS.campaignLocation),
         date: isValidDateString(campDate) ? campDate : '',
         participants: Math.max(0, Math.min(9999, parseInt(toLatinDigits(c.participants), 10) || 0)),
         images: (Array.isArray(c.images) ? c.images : []).filter(isSafeImage).slice(0, LIMITS.campaignImages),
         status: status,
+        pointsAwarded: status === 'approved' ? campaignPointsFor(activityType) : 0,
         reviewNote: cleanText(c.reviewNote, LIMITS.notes),
         createdAt: cleanText(c.createdAt, 40) || new Date().toISOString()
       };
       const reviewedAt = cleanText(c.reviewedAt, 40);
       if (reviewedAt) item.reviewedAt = reviewedAt;
       out.campaigns.push(item);
+    });
+
+    // حسابات المدارس (طلبات التسجيل وبروفايلات المدارس)
+    const seenA = {};
+    const seenEmails = {};
+    out.accounts = [];
+    (Array.isArray(raw.accounts) ? raw.accounts : []).forEach((a) => {
+      if (!a || typeof a !== 'object' || out.accounts.length >= MAX_ITEMS.accounts) return;
+      const email = cleanText(a.email, EMAIL_MAX).toLowerCase();
+      if (!isValidEmail(email)) return;
+      if (seenEmails[email]) return;
+      const passSalt = typeof a.passSalt === 'string' && /^[a-z0-9-]{1,64}$/i.test(a.passSalt) ? a.passSalt : '';
+      const passHash = typeof a.passHash === 'string' && /^[0-9a-f]{64}$/.test(a.passHash) ? a.passHash : '';
+      if (!passSalt || !passHash) return;
+      const schoolName = cleanText(a.schoolName, LIMITS.schoolName);
+      if (schoolName.length < 3 || letterCount(schoolName) < 2) return;
+      let id = cleanText(a.id, 40) || uid('ac');
+      if (seenA[id]) id = uid('ac');
+      let status = STATUS_LABELS[a.status] ? a.status : 'pending';
+      let schoolId = cleanText(a.schoolId, 40);
+      if (status === 'approved') {
+        if (!schoolIds[schoolId]) {
+          const key = normalize(schoolName);
+          const match = out.schools.find((s) => normalize(s.name) === key);
+          if (match) schoolId = match.id;
+          else { status = 'pending'; schoolId = ''; }
+        }
+      } else {
+        schoolId = '';
+      }
+      let code = '';
+      if (status === 'approved') {
+        const stored = normalizePhone(a.code);
+        code = /^\d{6}$/.test(stored) ? stored : randomCode();
+      }
+      const whatsapp = normalizePhone(a.whatsapp);
+      seenA[id] = true;
+      seenEmails[email] = true;
+      const item = {
+        id: id,
+        schoolId: schoolId,
+        schoolName: schoolName,
+        city: cleanText(a.city, LIMITS.city),
+        managerName: cleanText(a.managerName, LIMITS.contact),
+        email: email,
+        whatsapp: isValidPhone(whatsapp) ? whatsapp : '',
+        passSalt: passSalt,
+        passHash: passHash,
+        status: status,
+        code: code,
+        activated: status === 'approved' ? !!a.activated : false,
+        bio: cleanText(a.bio, LIMITS.bio),
+        createdAt: cleanText(a.createdAt, 40) || new Date().toISOString()
+      };
+      const reviewedAt = cleanText(a.reviewedAt, 40);
+      if (reviewedAt) item.reviewedAt = reviewedAt;
+      out.accounts.push(item);
     });
 
     out.pointsRules = base.pointsRules.map((r) => Object.assign({}, r));
@@ -638,6 +715,418 @@ window.MT = (function () {
     return { ok: false, message: 'لوحة المشرف مقفلة. أدخل رمز المشرف أولًا.' };
   }
 
+  /* ---------------------- حسابات المدارس وبروفايلاتها ---------------------- */
+  function isValidEmail(value) {
+    const text = String(value || '');
+    return text.length <= EMAIL_MAX && /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(text);
+  }
+
+  function randomCode() {
+    const bytes = new Uint8Array(ACCOUNT_CODE_LEN);
+    try {
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else throw new Error('no crypto');
+    } catch (err) {
+      for (let i = 0; i < ACCOUNT_CODE_LEN; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let code = '';
+    for (let i = 0; i < bytes.length; i++) code += String(bytes[i] % 10);
+    return code;
+  }
+
+  function readAccountGuard() {
+    const g = readJSON(ACCOUNT_GUARD_KEY, null);
+    if (!g) return { fails: 0, lockUntil: 0 };
+    return {
+      fails: clampInt(g.fails, 0, ACCOUNT_MAX_FAILS, 0),
+      lockUntil: clampInt(g.lockUntil, 0, Date.now() + ACCOUNT_LOCK_MS, 0)
+    };
+  }
+
+  function writeAccountGuard(guard) {
+    writeJSON(ACCOUNT_GUARD_KEY, { fails: guard.fails, lockUntil: guard.lockUntil });
+  }
+
+  function accountLockRemaining() {
+    const left = readAccountGuard().lockUntil - Date.now();
+    return left > 0 ? Math.ceil(left / 1000) : 0;
+  }
+
+  function failAccountLogin() {
+    const guard = readAccountGuard();
+    guard.fails += 1;
+    if (guard.fails >= ACCOUNT_MAX_FAILS) {
+      writeAccountGuard({ fails: 0, lockUntil: Date.now() + ACCOUNT_LOCK_MS });
+      return { ok: false, locked: true, waitSeconds: Math.ceil(ACCOUNT_LOCK_MS / 1000),
+        message: 'محاولات كثيرة خاطئة. أعد المحاولة بعد ' + Math.ceil(ACCOUNT_LOCK_MS / 1000) + ' ثانية.' };
+    }
+    writeAccountGuard(guard);
+    return { ok: false, locked: false, remaining: ACCOUNT_MAX_FAILS - guard.fails,
+      message: 'كود الدخول أو كلمة المرور غير صحيحة. المحاولات المتبقية: ' + (ACCOUNT_MAX_FAILS - guard.fails) + '.' };
+  }
+
+  function accounts() {
+    return load().accounts.slice();
+  }
+
+  function accountById(id) {
+    return load().accounts.find((a) => a.id === id) || null;
+  }
+
+  function accountByEmail(email) {
+    const value = cleanText(email, EMAIL_MAX).toLowerCase();
+    if (!value) return null;
+    return load().accounts.find((a) => a.email === value) || null;
+  }
+
+  function accountSessionToken(account, exp) {
+    return sha256hex(account.passHash + ':account:' + account.id + ':' + exp + ':' + account.passSalt);
+  }
+
+  function clearAccountSession() {
+    try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (err) { /* التخزين معطل */ }
+  }
+
+  function clearAccountSessionIf(id) {
+    const session = readJSON(ACCOUNT_SESSION_KEY, null);
+    if (session && session.id === id) clearAccountSession();
+  }
+
+  function createAccountSession(account) {
+    const exp = Date.now() + ACCOUNT_SESSION_MS;
+    writeJSON(ACCOUNT_SESSION_KEY, { id: account.id, exp: exp, token: accountSessionToken(account, exp) });
+  }
+
+  function currentAccount() {
+    const session = readJSON(ACCOUNT_SESSION_KEY, null);
+    if (!session || typeof session.id !== 'string' || typeof session.exp !== 'number' || typeof session.token !== 'string') return null;
+    const now = Date.now();
+    if (session.exp <= now || session.exp > now + ACCOUNT_SESSION_MS + 60000) {
+      clearAccountSession();
+      return null;
+    }
+    const account = accountById(session.id);
+    if (!account || account.status !== 'approved' || !safeEqual(session.token, accountSessionToken(account, session.exp))) {
+      clearAccountSession();
+      return null;
+    }
+    return account;
+  }
+
+  function accountSchool() {
+    const account = currentAccount();
+    return account ? schoolById(account.schoolId) : null;
+  }
+
+  function registerAccount(input) {
+    const data = load();
+    const src = input && typeof input === 'object' ? input : {};
+    const schoolName = cleanText(src.schoolName);
+    const managerName = cleanText(src.managerName);
+    const city = cleanText(src.city);
+    const email = cleanText(src.email).toLowerCase();
+    const rawWhatsapp = cleanText(src.whatsapp);
+    const whatsapp = normalizePhone(rawWhatsapp);
+    const password = String(src.password == null ? '' : src.password);
+
+    if (schoolName.length < 3 || letterCount(schoolName) < 2) {
+      return { ok: false, field: 'signupSchoolName', message: 'اكتب اسم المدرسة حروفًا (3 أحرف على الأقل).' };
+    }
+    if (schoolName.length > LIMITS.schoolName) {
+      return { ok: false, field: 'signupSchoolName', message: 'اسم المدرسة طويل جدًا (الحد ' + LIMITS.schoolName + ' حرفًا).' };
+    }
+    if (managerName.length < 3 || letterCount(managerName) < 2) {
+      return { ok: false, field: 'signupManagerName', message: 'اكتب اسم مدير المدرسة أو المسؤول (3 أحرف على الأقل).' };
+    }
+    if (managerName.length > LIMITS.contact) {
+      return { ok: false, field: 'signupManagerName', message: 'اسم المسؤول طويل جدًا.' };
+    }
+    if (city.length > LIMITS.city) {
+      return { ok: false, field: 'signupCity', message: 'اسم المدينة طويل جدًا.' };
+    }
+    if (!isValidEmail(email)) {
+      return { ok: false, field: 'signupEmail', message: 'اكتب بريدًا إلكترونيًا صحيحًا (مثال: name@example.com).' };
+    }
+    if (!rawWhatsapp || !isValidPhone(whatsapp)) {
+      return { ok: false, field: 'signupWhatsapp', message: 'رقم الواتساب غير صحيح. اكتب الأرقام فقط (7 إلى 15 رقمًا).' };
+    }
+    if (password.length < PASSWORD_MIN) {
+      return { ok: false, field: 'signupPassword', message: 'كلمة المرور يجب أن تكون ' + PASSWORD_MIN + ' أحرف على الأقل.' };
+    }
+    if (password.length > PASSWORD_MAX) {
+      return { ok: false, field: 'signupPassword', message: 'كلمة المرور طويلة جدًا (الحد ' + PASSWORD_MAX + ' حرفًا).' };
+    }
+
+    const sameEmail = data.accounts.find((a) => a.email === email && a.status !== 'rejected');
+    if (sameEmail) {
+      return { ok: false, field: 'signupEmail', message: sameEmail.status === 'pending'
+        ? 'هذا البريد مسجّل في طلب قيد المراجعة. انتظر كود الدخول من المشرف.'
+        : 'هذا البريد مسجّل بالفعل. استخدم «دخول المدرسة».' };
+    }
+    const schoolKey = normalize(schoolName);
+    const sameSchool = data.accounts.find((a) => normalize(a.schoolName) === schoolKey && a.status !== 'rejected');
+    if (sameSchool) {
+      return { ok: false, field: 'signupSchoolName', message: 'لهذه المدرسة طلب تسجيل أو حساب مسجّل بالفعل. استخدم «دخول المدرسة».' };
+    }
+
+    // إزالة الطلبات المرفوضة القديمة لنفس البريد أو المدرسة حتى يمكن إعادة التسجيل
+    data.accounts = data.accounts.filter((a) => !(a.status === 'rejected' && (a.email === email || normalize(a.schoolName) === schoolKey)));
+
+    const passSalt = randomHex(16);
+    const account = {
+      id: uid('ac'),
+      schoolId: '',
+      schoolName: schoolName,
+      city: city,
+      managerName: managerName,
+      email: email,
+      whatsapp: whatsapp,
+      passSalt: passSalt,
+      passHash: sha256hex(passSalt + ':' + password),
+      status: 'pending',
+      code: '',
+      activated: false,
+      bio: '',
+      createdAt: new Date().toISOString()
+    };
+    data.accounts.push(account);
+    notify('account:registered', account);
+    return { ok: true, item: account };
+  }
+
+  function approveAccount(id) {
+    if (!hasAdminSession()) return requireAdmin();
+    const data = load();
+    const account = data.accounts.find((a) => a.id === id);
+    if (!account) return { ok: false, message: 'طلب التسجيل غير موجود.' };
+    if (account.status === 'approved') return { ok: false, message: 'طلب التسجيل معتمد مسبقًا.' };
+
+    const key = normalize(account.schoolName);
+    let school = account.schoolId ? data.schools.find((s) => s.id === account.schoolId) : null;
+    if (!school) school = data.schools.find((s) => normalize(s.name) === key) || null;
+    if (school && data.accounts.some((a) => a.id !== id && a.schoolId === school.id && a.status === 'approved')) {
+      return { ok: false, message: 'هذه المدرسة لديها حساب معتمد بالفعل.' };
+    }
+    if (!school) {
+      school = {
+        id: uid('sc'),
+        name: account.schoolName,
+        city: account.city || 'غير محدد',
+        contact: account.managerName,
+        phone: account.whatsapp,
+        createdAt: new Date().toISOString()
+      };
+      data.schools.push(school);
+    }
+    account.schoolId = school.id;
+    account.status = 'approved';
+    account.code = randomCode();
+    account.activated = false;
+    account.reviewedAt = new Date().toISOString();
+    notify('account:approved', account);
+    return { ok: true, item: account, code: account.code };
+  }
+
+  function rejectAccount(id) {
+    if (!hasAdminSession()) return requireAdmin();
+    const account = accountById(id);
+    if (!account) return { ok: false, message: 'طلب التسجيل غير موجود.' };
+    if (account.status === 'rejected') return { ok: false, message: 'طلب التسجيل مرفوض مسبقًا.' };
+    account.status = 'rejected';
+    account.code = '';
+    account.activated = false;
+    account.reviewedAt = new Date().toISOString();
+    clearAccountSessionIf(id);
+    notify('account:rejected', account);
+    return { ok: true, item: account };
+  }
+
+  function refreshAccountCode(id) {
+    if (!hasAdminSession()) return requireAdmin();
+    const account = accountById(id);
+    if (!account) return { ok: false, message: 'طلب التسجيل غير موجود.' };
+    if (account.status !== 'approved') return { ok: false, message: 'لا يوجد كود إلا لحساب معتمد.' };
+    account.code = randomCode();
+    account.reviewedAt = new Date().toISOString();
+    notify('account:code', account);
+    return { ok: true, item: account, code: account.code };
+  }
+
+  function removeAccount(id) {
+    if (!hasAdminSession()) return requireAdmin();
+    const data = load();
+    const before = data.accounts.length;
+    data.accounts = data.accounts.filter((a) => a.id !== id);
+    if (data.accounts.length === before) return { ok: false, message: 'طلب التسجيل غير موجود.' };
+    clearAccountSessionIf(id);
+    notify('account:removed', { id: id });
+    return { ok: true };
+  }
+
+  function loginAccount(email, secret) {
+    const emailClean = cleanText(email, EMAIL_MAX).toLowerCase();
+    const rawSecret = String(secret == null ? '' : secret).trim();
+    if (!emailClean) return { ok: false, field: 'accountLoginEmail', message: 'اكتب بريدك الإلكتروني.' };
+    if (!rawSecret) return { ok: false, field: 'accountLoginSecret', message: 'اكتب كود الدخول أو كلمة المرور.' };
+
+    const left = accountLockRemaining();
+    if (left > 0) {
+      return { ok: false, locked: true, waitSeconds: left,
+        message: 'محاولات كثيرة خاطئة. أعد المحاولة بعد ' + left + ' ثانية.' };
+    }
+    if (readAccountGuard().lockUntil) writeAccountGuard({ fails: 0, lockUntil: 0 });
+
+    const account = accountByEmail(emailClean);
+    if (!account) return failAccountLogin();
+    if (account.status === 'pending') {
+      return { ok: false, code: 'pending', field: 'accountLoginSecret',
+        message: 'طلبك قيد مراجعة المشرف. انتظر أن يرسل لك المشرف كود الدخول.' };
+    }
+    if (account.status === 'rejected') {
+      return { ok: false, code: 'rejected', field: 'accountLoginEmail',
+        message: 'طلب تسجيل هذه المدرسة مرفوض. يمكنك تسجيل مدرسة جديدة بالبيانات نفسها أو التواصل مع إدارة المنصة.' };
+    }
+
+    const digits = normalizePhone(rawSecret);
+    const byCode = !!account.code && /^\d{6}$/.test(digits) && safeEqual(digits, account.code);
+    let byPassword = false;
+    if (!byCode) {
+      byPassword = safeEqual(sha256hex(account.passSalt + ':' + rawSecret), account.passHash);
+      if (byPassword && !account.activated) {
+        return { ok: false, code: 'code-required', field: 'accountLoginSecret',
+          message: 'أدخل كود الدخول المكوّن من 6 أرقام الذي أرسله لك المشرف أولًا.' };
+      }
+    }
+    if (!byCode && !byPassword) return failAccountLogin();
+
+    account.activated = true;
+    writeAccountGuard({ fails: 0, lockUntil: 0 });
+    createAccountSession(account);
+    const school = schoolById(account.schoolId);
+    notify('account:login', account);
+    return { ok: true, item: account, message: 'تم دخول المدرسة: ' + (school ? school.name : account.schoolName) + '.' };
+  }
+
+  function logoutAccount() {
+    clearAccountSession();
+    notify('account:logout', null);
+    return { ok: true };
+  }
+
+  function updateAccountProfile(input) {
+    const account = currentAccount();
+    if (!account) return { ok: false, message: 'سجّل دخول المدرسة أولًا.' };
+    const src = input && typeof input === 'object' ? input : {};
+    const managerName = cleanText(src.managerName);
+    const city = cleanText(src.city);
+    const rawWhatsapp = cleanText(src.whatsapp);
+    const whatsapp = normalizePhone(rawWhatsapp);
+    const bio = cleanText(src.bio);
+
+    if (managerName.length < 3 || letterCount(managerName) < 2) {
+      return { ok: false, field: 'profileManager', message: 'اكتب اسم مدير المدرسة أو المسؤول (3 أحرف على الأقل).' };
+    }
+    if (managerName.length > LIMITS.contact) {
+      return { ok: false, field: 'profileManager', message: 'اسم المسؤول طويل جدًا.' };
+    }
+    if (city.length > LIMITS.city) {
+      return { ok: false, field: 'profileCity', message: 'اسم المدينة طويل جدًا.' };
+    }
+    if (!rawWhatsapp || !isValidPhone(whatsapp)) {
+      return { ok: false, field: 'profileWhatsapp', message: 'رقم الواتساب غير صحيح. اكتب الأرقام فقط (7 إلى 15 رقمًا).' };
+    }
+    if (bio.length > LIMITS.bio) {
+      return { ok: false, field: 'profileBio', message: 'نبذة المدرسة طويلة جدًا (الحد ' + LIMITS.bio + ' حرفًا).' };
+    }
+
+    account.managerName = managerName;
+    account.city = city;
+    account.whatsapp = whatsapp;
+    account.bio = bio;
+    const school = schoolById(account.schoolId);
+    if (school) {
+      school.contact = managerName;
+      school.phone = whatsapp;
+      if (city) school.city = city;
+    }
+    notify('account:updated', account);
+    return { ok: true, item: account };
+  }
+
+  // بروفايل المدرسة العام: الإنجازات والنقاط والترتيب والحملات المنشورة
+  function schoolProfile(schoolId) {
+    const data = load();
+    const school = data.schools.find((s) => s.id === schoolId);
+    if (!school) return null;
+    const board = leaderboard();
+    const rankIndex = board.findIndex((row) => row.school.id === schoolId);
+    const account = data.accounts.find((a) => a.schoolId === schoolId && a.status === 'approved') || null;
+    const challengeMap = {};
+    data.challenges.forEach((c) => { challengeMap[c.id] = c; });
+    const parts = data.participations
+      .filter((p) => p.schoolId === schoolId && p.status === 'approved')
+      .map((p) => {
+        const ch = challengeMap[p.challengeId] || null;
+        return {
+          id: p.id,
+          studentName: p.studentName,
+          grade: p.grade,
+          pointsAwarded: Number(p.pointsAwarded) || 0,
+          createdAt: p.createdAt,
+          challenge: ch ? { id: ch.id, title: ch.title, track: ch.track, points: ch.points } : null
+        };
+      });
+    const camps = data.campaigns
+      .filter((c) => c.schoolId === schoolId && c.status === 'approved')
+      .slice()
+      .sort((a, b) => String(b.date || b.createdAt).localeCompare(String(a.date || a.createdAt)));
+    const competitionPoints = parts.reduce((sum, p) => sum + p.pointsAwarded, 0);
+    const campaignPoints = camps.reduce((sum, c) => sum + (Number(c.pointsAwarded) || 0), 0);
+    return {
+      school: Object.assign({}, school),
+      account: account ? { bio: account.bio, managerName: account.managerName, city: account.city,
+        joinedAt: account.reviewedAt || account.createdAt } : null,
+      rank: rankIndex === -1 ? 0 : rankIndex + 1,
+      totalSchools: board.length,
+      approved: parts.length,
+      campaignsCount: camps.length,
+      points: { total: competitionPoints + campaignPoints, competitions: competitionPoints, campaigns: campaignPoints },
+      participations: parts,
+      campaigns: camps
+    };
+  }
+
+  // آخر صور الحملات المعتمدة (للعرض في الصفحة الرئيسية)
+  function latestCampaignImages(limit) {
+    const max = Math.max(1, Math.min(24, parseInt(limit, 10) || 6));
+    const data = load();
+    const schoolMap = {};
+    data.schools.forEach((s) => { schoolMap[s.id] = s; });
+    const items = [];
+    data.campaigns
+      .filter((c) => c.status === 'approved')
+      .slice()
+      .sort((a, b) => String(b.reviewedAt || b.createdAt).localeCompare(String(a.reviewedAt || a.createdAt)))
+      .forEach((c) => {
+        if (items.length >= max) return;
+        const school = schoolMap[c.schoolId] || null;
+        c.images.forEach((img) => {
+          if (items.length >= max) return;
+          items.push({
+            image: img,
+            campaignId: c.id,
+            title: c.title,
+            activityType: c.activityType,
+            pointsAwarded: Number(c.pointsAwarded) || 0,
+            schoolId: c.schoolId,
+            schoolName: school ? school.name : 'مدرسة',
+            city: school ? school.city : ''
+          });
+        });
+      });
+    return items.slice(0, max);
+  }
+
   function notify(type, payload) {
     persist();
     document.dispatchEvent(new CustomEvent('mt:change', {
@@ -703,11 +1192,16 @@ window.MT = (function () {
   }
 
   /* ----------------------------- إحصائيات ----------------------------- */
+  // نقاط المدرسة = نقاط المشاركات المعتمدة + نقاط الحملات التطوعية المعتمدة
   function schoolStats(schoolId) {
-    const list = participations().filter((p) => p.schoolId === schoolId && p.status === 'approved');
+    const data = load();
+    const list = data.participations.filter((p) => p.schoolId === schoolId && p.status === 'approved');
+    const camps = data.campaigns.filter((c) => c.schoolId === schoolId && c.status === 'approved');
     return {
       approved: list.length,
-      points: list.reduce((sum, p) => sum + (Number(p.pointsAwarded) || 0), 0)
+      campaigns: camps.length,
+      points: list.reduce((sum, p) => sum + (Number(p.pointsAwarded) || 0), 0) +
+        camps.reduce((sum, c) => sum + (Number(c.pointsAwarded) || 0), 0)
     };
   }
 
@@ -715,7 +1209,7 @@ window.MT = (function () {
     return schools()
       .map((school) => {
         const st = schoolStats(school.id);
-        return { school: school, points: st.points, approved: st.approved };
+        return { school: school, points: st.points, approved: st.approved, campaigns: st.campaigns };
       })
       .sort((a, b) => b.points - a.points || b.approved - a.approved || a.school.name.localeCompare(b.school.name, 'ar'));
   }
@@ -731,7 +1225,9 @@ window.MT = (function () {
       totalParticipations: data.participations.length,
       campaigns: data.campaigns.length,
       campaignsPending: data.campaigns.filter((c) => c.status === 'pending').length,
-      campaignsApproved: data.campaigns.filter((c) => c.status === 'approved').length
+      campaignsApproved: data.campaigns.filter((c) => c.status === 'approved').length,
+      accounts: data.accounts.length,
+      accountsPending: data.accounts.filter((a) => a.status === 'pending').length
     };
   }
 
@@ -970,6 +1466,7 @@ window.MT = (function () {
       participants: participants,
       images: rawImages.slice(),
       status: 'pending',
+      pointsAwarded: 0,
       reviewNote: '',
       createdAt: new Date().toISOString()
     };
@@ -988,6 +1485,7 @@ window.MT = (function () {
     if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
     if (item.status === 'approved') return { ok: false, message: 'الحملة معتمدة مسبقًا.' };
     item.status = 'approved';
+    item.pointsAwarded = campaignPointsFor(item.activityType);
     item.reviewedAt = new Date().toISOString();
     notify('campaign:approved', item);
     return { ok: true, item: item };
@@ -999,6 +1497,7 @@ window.MT = (function () {
     if (!item) return { ok: false, message: 'الحملة غير موجودة.' };
     if (item.status === 'rejected') return { ok: false, message: 'الحملة مرفوضة مسبقًا.' };
     item.status = 'rejected';
+    item.pointsAwarded = 0;
     item.reviewedAt = new Date().toISOString();
     notify('campaign:rejected', item);
     return { ok: true, item: item };
@@ -1027,6 +1526,7 @@ window.MT = (function () {
         challenges: data.challenges,
         participations: data.participations,
         campaigns: data.campaigns,
+        accounts: data.accounts,
         pointsRules: data.pointsRules
       }
     }, null, 2);
@@ -1111,6 +1611,8 @@ window.MT = (function () {
   return {
     TRACKS: TRACKS,
     ACTIVITY_TYPES: ACTIVITY_TYPES,
+    CAMPAIGN_POINTS: CAMPAIGN_POINTS,
+    campaignPointsFor: campaignPointsFor,
     STATUS_LABELS: STATUS_LABELS,
     LIMITS: LIMITS,
     MAX_ITEMS: MAX_ITEMS,
@@ -1122,6 +1624,7 @@ window.MT = (function () {
     hasAdminSession: hasAdminSession,
     clearAdminSession: clearAdminSession,
     changeAdminPin: changeAdminPin,
+    PASSWORD_MIN: PASSWORD_MIN,
     schools: schools,
     schoolById: schoolById,
     challenges: challenges,
@@ -1150,6 +1653,22 @@ window.MT = (function () {
     approveCampaign: approveCampaign,
     rejectCampaign: rejectCampaign,
     removeCampaign: removeCampaign,
+    accounts: accounts,
+    accountById: accountById,
+    accountByEmail: accountByEmail,
+    accountLockRemaining: accountLockRemaining,
+    currentAccount: currentAccount,
+    accountSchool: accountSchool,
+    registerAccount: registerAccount,
+    loginAccount: loginAccount,
+    logoutAccount: logoutAccount,
+    updateAccountProfile: updateAccountProfile,
+    approveAccount: approveAccount,
+    rejectAccount: rejectAccount,
+    refreshAccountCode: refreshAccountCode,
+    removeAccount: removeAccount,
+    schoolProfile: schoolProfile,
+    latestCampaignImages: latestCampaignImages,
     exportData: exportData,
     importData: importData,
     reset: reset,

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي</title>
-  <meta name="description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta name="description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: أربعة مسارات تنافسية، لوحة ترتيب بالنقاط، تسجيل المشاركات، حملات تطوعية بنقاط، ومساعد ذكي تفاعلي." />
   <meta name="theme-color" content="#071820" />
   <meta name="author" content="محمد عبدالله بارشيد، محمد سرور بامزعب" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -16,7 +16,7 @@
   <meta property="og:site_name" content="مدرستي تتنافس" />
   <meta property="og:locale" content="ar_YE" />
   <meta property="og:title" content="مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي" />
-  <meta property="og:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta property="og:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: أربعة مسارات تنافسية، لوحة ترتيب بالنقاط، تسجيل المشاركات، حملات تطوعية بنقاط، ومساعد ذكي تفاعلي." />
   <meta property="og:url" content="https://sabarokep-boop.github.io/7med/" />
   <meta property="og:image" content="https://sabarokep-boop.github.io/7med/assets/logo.png" />
   <meta property="og:image:width" content="512" />
@@ -24,7 +24,7 @@
   <meta property="og:image:alt" content="شعار مدرستي تتنافس" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="مدرستي تتنافس | بالعِلم نتنافس، وبالمعرفة نرتقي" />
-  <meta name="twitter:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: خمسة مسارات، لوحة ترتيب بالنقاط، تسجيل المشاركات، ومساعد ذكي تفاعلي." />
+  <meta name="twitter:description" content="منصة تعليمية وتنافسية لمدارس ساحل حضرموت: أربعة مسارات تنافسية، لوحة ترتيب بالنقاط، تسجيل المشاركات، حملات تطوعية بنقاط، ومساعد ذكي تفاعلي." />
   <meta name="twitter:image" content="https://sabarokep-boop.github.io/7med/assets/logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,6 +61,7 @@
         <a href="#schools">المدارس</a>
         <a href="#campaigns">الحملات التطوعية</a>
         <a href="#register">التسجيل</a>
+        <a href="#profile" id="navProfile" hidden>بروفايلي</a>
         <a href="#admin">لوحة المشرف</a>
       </nav>
 
@@ -81,11 +82,12 @@
         <h1>مبادرة <span>مدرستي تتنافس</span></h1>
         <div class="hero-motto">بالعِلم نتنافس، وبالمعرفة نرتقي</div>
         <p>
-          منصة تعليمية وتنافسية لمدارس ساحل حضرموت في خمسة مجالات رئيسية، مع إمكانية إضافة المدارس،
-          تسجيل المشاركات، متابعة لوحة الترتيب، وتحديث أرقام التواصل.
+          منصة تعليمية وتنافسية لمدارس ساحل حضرموت في أربعة مجالات تنافسية، مع بروفايل لكل مدرسة،
+          تسجيل المشاركات، الحملات التوعوية والتطوعية بنقاط، متابعة لوحة الترتيب، وتحديث أرقام التواصل.
         </p>
         <div class="hero-actions">
-          <a href="#register" class="btn btn-primary">تسجيل مشاركة أو مدرسة</a>
+          <button class="btn btn-primary" type="button" data-open-login="school">تسجيل مدرسة / دخول</button>
+          <a href="#register" class="btn btn-outline">تسجيل مشاركة طالب</a>
           <a href="#leaderboard" class="btn btn-outline">لوحة الترتيب</a>
         </div>
         <div class="meta-strip">
@@ -99,7 +101,7 @@
           </div>
           <div class="meta-box">
             <span class="label">المسارات</span>
-            <span class="value">5 مجالات تنافسية</span>
+            <span class="value">4 مجالات تنافسية</span>
           </div>
         </div>
       </div>
@@ -126,13 +128,25 @@
     </div>
   </section>
 
+  <!-- Latest campaign images -->
+  <section id="latest">
+    <div class="section-header">
+      <div>
+        <span class="section-tag">آخر الصور</span>
+        <h2 class="section-title">آخر صور الحملات التوعوية</h2>
+        <p class="section-sub">أحدث الصور المنشورة من حملات المدارس. اضغط على أي صورة لفتح بروفايل المدرسة ومشاهدة إنجازاتها.</p>
+      </div>
+    </div>
+    <div class="latest-grid" id="latestImages"></div>
+  </section>
+
   <!-- Competitions & Five Tracks -->
   <section id="competitions">
     <div class="section-header">
       <div>
-        <span class="section-tag">المسارات الخمسة</span>
+        <span class="section-tag">المسارات التنافسية الأربعة</span>
         <h2 class="section-title">المسابقات والتحديات</h2>
-        <p class="section-sub">اختر المجال المناسب وسجّل المشاركة من النموذج أدناه.</p>
+        <p class="section-sub">اختر المجال التنافسي المناسب وسجّل المشاركة من النموذج أدناه.</p>
       </div>
     </div>
 
@@ -142,7 +156,6 @@
       <button class="chip" type="button" data-track="منافسات اللغات">منافسات اللغات</button>
       <button class="chip" type="button" data-track="الابتكار والتقنية">الابتكار والتقنية</button>
       <button class="chip" type="button" data-track="الثقافة والإبداع">الثقافة والإبداع</button>
-      <button class="chip" type="button" data-track="المبادرات المجتمعية">المبادرات المجتمعية</button>
     </div>
 
     <div class="grid-3" id="challengesGrid"></div>
@@ -154,7 +167,7 @@
       <div>
         <span class="section-tag">الترتيب والنقاط</span>
         <h2 class="section-title">لوحة ترتيب المدارس ونظام النقاط</h2>
-        <p class="section-sub">تُحتسب نقاط المدارس بناءً على المشاركات المعتمدة.</p>
+        <p class="section-sub">تُحتسب نقاط المدارس من المشاركات المعتمدة في المسابقات والحملات التطوعية المعتمدة.</p>
       </div>
     </div>
 
@@ -172,6 +185,7 @@
                 <th scope="col">المدرسة</th>
                 <th scope="col">المدينة</th>
                 <th scope="col">مشاركات معتمدة</th>
+                <th scope="col">حملات معتمدة</th>
                 <th scope="col">النقاط</th>
               </tr>
             </thead>
@@ -186,7 +200,7 @@
         </div>
         <ul class="points-list" id="pointsList"></ul>
         <div class="empty-state" style="margin-top:1rem;">
-          تختلف نقاط كل مسابقة حسب نوعها (20 إلى 40 نقطة)، وتُضاف كاملة إلى المدرسة عند اعتماد المشاركة من لوحة الإدارة.
+          تختلف نقاط كل مسابقة حسب نوعها (20 إلى 40 نقطة)، وتُضاف كاملة إلى المدرسة عند اعتماد المشاركة من لوحة الإدارة. كما تُضاف نقاط الحملة التطوعية (15 إلى 30 نقطة حسب النوع) إلى المدرسة عند اعتماد المشرف لها.
         </div>
       </div>
     </div>
@@ -225,17 +239,18 @@
 
       <div class="panel">
         <div class="panel-header">
-          <h3 class="panel-title">دخول المدرسة</h3>
+          <h3 class="panel-title">حساب المدرسة وبروفايلها</h3>
           <span class="status-pill status-approved" id="schoolSessionPill">غير مسجّل</span>
         </div>
-        <p class="section-sub">سجّل دخول مدرستك لإرسال الحملات التطوعية ومشاركات الطلاب. إن لم تكن مدرستك مسجلة، أضفها من نافذة الدخول.</p>
+        <p class="section-sub">مدير المدرسة ينشئ حسابًا بكتابة اسم مدرسته وبياناته، يراجع المشرف الطلب ويرسل له كود الدخول. بعد الدخول يُفتح بروفايل المدرسة لنشر الحملات ومتابعة النقاط والتصنيف.</p>
         <ul class="points-list" style="margin-top:1rem;">
-          <li><span>اختر مدرستك المسجلة أو أضف مدرسة جديدة</span><span class="points-badge">الخطوة 1</span></li>
-          <li><span>أرسل حملة تطوعية بالصور والنص</span><span class="points-badge">الخطوة 2</span></li>
-          <li><span>يراجع المشرف الحملة ويظهرها على الموقع</span><span class="status-pill status-pending">قيد المراجعة</span></li>
+          <li><span>سجّل مدرستك: الاسم كتابيًا، المسؤول، البريد، الواتساب، كلمة المرور</span><span class="points-badge">الخطوة 1</span></li>
+          <li><span>يراجع المشرف الطلب ويعطيك كود دخول من 6 أرقام</span><span class="status-pill status-pending">قيد المراجعة</span></li>
+          <li><span>أدخل البريد والكود لفتح بروفايل المدرسة</span><span class="status-pill status-approved">بروفايل</span></li>
+          <li><span>انشر الحملات التوعوية والتطوعية وتابع نقاطك وترتيبك</span><span class="points-badge">الحملات</span></li>
         </ul>
         <div class="admin-actions" style="margin-top:1.1rem;">
-          <button class="btn btn-primary btn-sm" type="button" data-open-login="school">دخول / إضافة مدرسة</button>
+          <button class="btn btn-primary btn-sm" type="button" data-open-login="school">تسجيل مدرسة / دخول</button>
           <button class="btn btn-outline btn-sm" type="button" data-open-login="admin">دخول المشرف</button>
         </div>
       </div>
@@ -248,7 +263,7 @@
       <div>
         <span class="section-tag">العمل التطوعي</span>
         <h2 class="section-title">الحملات التطوعية</h2>
-        <p class="section-sub">تنفذ المدرسة حملة (تشجير، نظافة، توعية…) وترسل صورها ونصًا عنها، ثم يراجعها المشرف قبل نشرها.</p>
+        <p class="section-sub">تنفذ المدرسة حملة (تشجير، نظافة، توعية…) وترسل صورها ونصًا عنها من بروفايل المدرسة، ثم يراجعها المشرف قبل نشرها. عند اعتماد الحملة تحصل المدرسة على نقاط وتظهر صورها في آخر الصور بالصفحة الرئيسية.</p>
       </div>
     </div>
 
@@ -259,9 +274,9 @@
           <span class="status-pill status-approved" id="campaignSchoolTag" hidden></span>
         </div>
         <div class="empty-state" id="campaignLoginNote">
-          لإرسال حملة يجب تسجيل دخول المدرسة أولًا.
+          لإرسال حملة سجّل دخول مدرستك أولًا (يُفتح الحساب بكود من المشرف).
           <div style="margin-top:0.8rem;">
-            <button class="btn btn-primary btn-sm" type="button" data-open-login="school">دخول المدرسة</button>
+            <button class="btn btn-primary btn-sm" type="button" data-open-login="school">تسجيل مدرسة / دخول</button>
           </div>
         </div>
         <form id="campaignForm" class="form-grid" novalidate hidden>
@@ -273,6 +288,7 @@
           <div class="form-group">
             <label for="campaignType">نوع الحملة <span class="req">*</span></label>
             <select id="campaignType" class="form-control" required></select>
+            <small class="field-hint" id="campaignPointsHint"></small>
           </div>
           <div class="form-group">
             <label for="campaignDate">تاريخ الحملة</label>
@@ -312,8 +328,11 @@
           <li><span>1. تدخل المدرسة وتكتب عنوان الحملة ووصفها</span><span class="points-badge">الخطوة 1</span></li>
           <li><span>2. ترفع حتى 4 صور من الحملة</span><span class="points-badge">الخطوة 2</span></li>
           <li><span>3. يراجع المشرف الطلب من لوحة المشرف</span><span class="status-pill status-pending">قيد المراجعة</span></li>
-          <li><span>4. تظهر الحملة المعتمدة في المعرض أدناه</span><span class="status-pill status-approved">منشورة</span></li>
+          <li><span>4. تظهر الحملة المعتمدة في المعرض وتُضاف نقاطها للمدرسة</span><span class="status-pill status-approved">منشورة</span></li>
         </ul>
+        <div class="empty-state" style="margin-top:1rem;">
+          نقاط الحملة عند الاعتماد: التشجير 30، التوعية الصحية 25، النظافة 20، العمل التطوعي الآخر 15.
+        </div>
         <div class="empty-state" style="margin-top:1rem;">
           أرسل صورًا واضحة من الحملة نفسها. يُحفظ كل شيء في متصفح الجهاز، لذلك يراجع المشرف الطلبات من نفس الجهاز.
         </div>
@@ -327,13 +346,69 @@
     <div class="grid-3" id="campaignsGallery"></div>
   </section>
 
+  <!-- School profile (visible after school login) -->
+  <section id="profile" hidden>
+    <div class="section-header">
+      <div>
+        <span class="section-tag">بروفايل المدرسة</span>
+        <h2 class="section-title">بروفايلي</h2>
+        <p class="section-sub">هذا بروفايل مدرستك: عدّل بياناته ونبذته، تابع نقاطك وتصنيفك، وانشر الحملات التوعوية والتطوعية. بروفايل المدرسة عام ويظهر للزوار مع آخر الصور.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">بيانات البروفايل</h3>
+          <span class="status-pill status-approved" id="profileSchoolBadge"></span>
+        </div>
+        <div class="profile-summary" id="profileSummary"></div>
+        <form id="profileForm" class="form-grid" novalidate style="margin-top:1rem;">
+          <div class="form-group">
+            <label for="profileManager">مدير المدرسة / المسؤول <span class="req">*</span></label>
+            <input id="profileManager" class="form-control" maxlength="60" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="profileCity">المدينة</label>
+            <input id="profileCity" class="form-control" maxlength="40" autocomplete="address-level2" />
+          </div>
+          <div class="form-group">
+            <label for="profileWhatsapp">رقم الواتساب <span class="req">*</span></label>
+            <input id="profileWhatsapp" class="form-control" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" dir="ltr" />
+          </div>
+          <div class="form-group">
+            <label for="profileBio">نبذة عن المدرسة</label>
+            <textarea id="profileBio" class="form-control" rows="3" maxlength="500" placeholder="اكتب نبذة قصيرة عن المدرسة وإنجازاتها…"></textarea>
+            <small class="field-hint"><span id="profileBioCount">0</span>/500</small>
+          </div>
+          <div class="form-group full form-actions">
+            <button class="btn btn-primary" type="submit">حفظ بيانات البروفايل</button>
+            <button class="btn btn-outline" type="button" id="profileViewPublic">عرض البروفايل العام</button>
+            <a class="btn btn-outline" href="#campaigns">إرسال حملة توعوية</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">التصنيف والنقاط</h3>
+        </div>
+        <div class="stat-cards" id="profileStats"></div>
+        <div class="panel-header">
+          <h4 class="panel-title">حملاتي</h4>
+        </div>
+        <div class="profile-list" id="profileCampaigns"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Register -->
   <section id="register">
     <div class="section-header">
       <div>
         <span class="section-tag">التسجيل</span>
         <h2 class="section-title">تسجيل مشاركة جديدة</h2>
-        <p class="section-sub">اختر المدرسة والمسابقة، وسيُراجع الطلب من إدارة النتائج قبل الاعتماد.</p>
+        <p class="section-sub">المشاركات هنا للمسابقات التنافسية فقط (الرياضيات، الفنون، اللغات، الابتكار…). أما الحملات التطوعية كالتشجير فتُرسل من بروفايل المدرسة. اختر المدرسة والمسابقة، وسيُراجع الطلب قبل الاعتماد.</p>
       </div>
     </div>
 
@@ -343,7 +418,7 @@
           <div class="form-group">
             <label for="regSchool">المدرسة <span class="req">*</span></label>
             <select id="regSchool" class="form-control" required></select>
-            <small class="field-hint">إن سجّلت دخول مدرستك تُختار تلقائيًا.</small>
+            <small class="field-hint">إن سجّلت دخول مدرستك تُختار تلقائيًا. لإضافة مدرسة جديدة أنشئ حساب مدرسة من «تسجيل مدرسة / دخول».</small>
           </div>
           <div class="form-group">
             <label for="regChallenge">المسابقة <span class="req">*</span></label>
@@ -454,12 +529,15 @@
         </div>
         <div class="admin-box">
           كل اعتماد لمشاركة يضيف نقاط المسابقة تلقائياً إلى مدرسة المشارك، والرفض لا يضيف أي نقاط.
-          اعتماد الحملة التطوعية ينشرها في معرض الحملات. البيانات محفوظة في هذا المتصفح فقط؛ استخدم «نسخة احتياطية» لحفظها في ملف.
+          اعتماد الحملة التطوعية ينشرها في معرض الحملات ويضيف نقاطها إلى مدرسة الحملة، والرفض لا يضيف نقاطاً.
+          موافقة طلب تسجيل مدرسة تنشئ حسابها وتعطيك كود دخول من 6 أرقام ترسله لمدير المدرسة، وبعد دخوله يظهر بروفايل المدرسة للزوار.
+          البيانات محفوظة في هذا المتصفح فقط؛ استخدم «نسخة احتياطية» لحفظها في ملف.
         </div>
 
         <div class="admin-tabs" role="tablist" aria-label="أقسام لوحة المشرف">
           <button class="chip active" type="button" role="tab" aria-selected="true" data-admin-tab="participations">طلبات المشاركة <span class="tab-count" id="tabCountParticipations">0</span></button>
           <button class="chip" type="button" role="tab" aria-selected="false" data-admin-tab="campaigns">الحملات التطوعية <span class="tab-count" id="tabCountCampaigns">0</span></button>
+          <button class="chip" type="button" role="tab" aria-selected="false" data-admin-tab="accounts">طلبات التسجيل <span class="tab-count" id="tabCountAccounts">0</span></button>
         </div>
 
         <div id="adminPanelParticipations">
@@ -486,6 +564,19 @@
             </select>
           </div>
           <div id="adminCampaignList"></div>
+        </div>
+
+        <div id="adminPanelAccounts" hidden>
+          <div class="panel-header">
+            <h3 class="panel-title">طلبات تسجيل المدارس</h3>
+            <select id="accountAdminFilter" class="search-input" aria-label="تصفية طلبات التسجيل">
+              <option value="all">كل الطلبات</option>
+              <option value="pending">قيد المراجعة</option>
+              <option value="approved">المعتمدة</option>
+              <option value="rejected">المرفوضة</option>
+            </select>
+          </div>
+          <div id="adminAccountList"></div>
         </div>
       </div>
     </div>
@@ -522,43 +613,71 @@
       <div id="loginSchoolPanel">
         <div class="session-box" id="loginSessionBox" hidden>
           <span class="session-box-text">مسجّل دخولك باسم: <strong id="sessionSchoolName"></strong></span>
-          <button class="btn btn-outline btn-sm" id="modalSchoolLogout" type="button">تسجيل الخروج</button>
+          <span class="session-actions">
+            <button class="btn btn-secondary btn-sm" id="modalGoProfile" type="button">بروفايلي</button>
+            <button class="btn btn-outline btn-sm" id="modalSchoolLogout" type="button">تسجيل الخروج</button>
+          </span>
         </div>
         <div id="loginSchoolForms">
-          <p class="section-sub">اختر مدرستك المسجلة للدخول، أو أضف مدرسة جديدة إن لم تكن موجودة.</p>
-          <form id="schoolLoginForm" class="form-grid" novalidate>
-            <div class="form-group full">
-              <label for="schoolLoginSelect">المدرسة المسجلة</label>
-              <select id="schoolLoginSelect" class="form-control"></select>
-              <small class="field-hint">الدخول محلي على هذا المتصفح ولا يحتاج كلمة مرور.</small>
-            </div>
-            <div class="form-group full form-actions">
-              <button class="btn btn-primary" type="submit">دخول</button>
-            </div>
-          </form>
-          <div class="modal-sep"><span>أو أضف مدرسة جديدة</span></div>
-          <form id="schoolForm" class="form-grid" novalidate>
-            <div class="form-group full">
-              <label for="schoolName">اسم المدرسة <span class="req">*</span></label>
-              <input id="schoolName" name="name" class="form-control" placeholder="مثال: ثانوية المكلا" required maxlength="80" autocomplete="organization" />
-            </div>
-            <div class="form-group">
-              <label for="schoolCity">المدينة</label>
-              <input id="schoolCity" name="city" class="form-control" placeholder="المكلا" maxlength="40" autocomplete="address-level2" />
-            </div>
-            <div class="form-group">
-              <label for="schoolContact">مسؤول التواصل</label>
-              <input id="schoolContact" name="contact" class="form-control" placeholder="الاسم الكامل" maxlength="60" autocomplete="name" />
-            </div>
-            <div class="form-group full">
-              <label for="schoolPhone">رقم الهاتف / واتساب</label>
-              <input id="schoolPhone" name="phone" class="form-control" placeholder="7XXXXXXXX" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" />
-              <small class="field-hint">أرقام فقط (7 إلى 15 رقمًا).</small>
-            </div>
-            <div class="form-group full form-actions">
-              <button class="btn btn-secondary" type="submit">إضافة المدرسة والدخول</button>
-            </div>
-          </form>
+          <p class="section-sub">أنشئ حساب مدرستك: اكتب اسم مدرستك كتابيًا وبياناتك، ثم يراجع المشرف الطلب ويرسل لك كود الدخول. بعد الدخول يظهر لك بروفايل المدرسة.</p>
+          <div id="accountPendingBox" class="account-pending" hidden>
+            <strong>وصل طلب مدرسة «<span id="accountPendingSchool"></span>» إلى المشرف ✅</strong>
+            <span>انتظر كود الدخول من المشرف ثم أدخله في خانة «كود الدخول» بالأسفل. البريد: <span id="accountPendingEmail" dir="ltr"></span></span>
+            <button class="link-btn" type="button" id="accountSignupAgain">تسجيل مدرسة أخرى / تعديل البيانات</button>
+          </div>
+          <div id="accountSignupWrap">
+            <h4 class="modal-subtitle">تسجيل مدرسة جديدة</h4>
+            <form id="accountSignupForm" class="form-grid" novalidate>
+              <div class="form-group full">
+                <label for="signupSchoolName">اسم المدرسة <span class="req">*</span></label>
+                <input id="signupSchoolName" class="form-control" placeholder="اكتب اسم مدرستك كتابيًا" maxlength="80" required autocomplete="organization" />
+                <small class="field-hint">اكتب اسم المدرسة بنفسك؛ لا تختارها من قائمة.</small>
+              </div>
+              <div class="form-group">
+                <label for="signupManagerName">مدير المدرسة / المسؤول <span class="req">*</span></label>
+                <input id="signupManagerName" class="form-control" placeholder="الاسم الكامل" maxlength="60" required autocomplete="name" />
+              </div>
+              <div class="form-group">
+                <label for="signupCity">المدينة</label>
+                <input id="signupCity" class="form-control" placeholder="المكلا" maxlength="40" autocomplete="address-level2" />
+              </div>
+              <div class="form-group">
+                <label for="signupEmail">البريد الإلكتروني <span class="req">*</span></label>
+                <input id="signupEmail" class="form-control" type="email" placeholder="name@example.com" maxlength="120" required autocomplete="email" dir="ltr" />
+              </div>
+              <div class="form-group">
+                <label for="signupWhatsapp">رقم الواتساب <span class="req">*</span></label>
+                <input id="signupWhatsapp" class="form-control" type="tel" inputmode="tel" placeholder="7XXXXXXXX" maxlength="20" required autocomplete="tel" dir="ltr" />
+                <small class="field-hint">أرقام فقط (7 إلى 15 رقمًا).</small>
+              </div>
+              <div class="form-group full">
+                <label for="signupPassword">كلمة المرور <span class="req">*</span></label>
+                <input id="signupPassword" class="form-control" type="password" minlength="6" maxlength="72" placeholder="6 أحرف على الأقل" required autocomplete="new-password" dir="ltr" />
+                <small class="field-hint">6 إلى 72 حرفًا. تُحفظ مشفّرة في المتصفح.</small>
+              </div>
+              <div class="form-group full form-actions">
+                <button class="btn btn-primary" type="submit">موافق — إرسال طلب التسجيل</button>
+              </div>
+            </form>
+          </div>
+          <div class="modal-sep"><span>لديك كود من المشرف أو حساب مسجّل؟</span></div>
+          <div id="accountLoginWrap">
+            <h4 class="modal-subtitle">دخول المدرسة</h4>
+            <form id="accountLoginForm" class="form-grid" novalidate>
+              <div class="form-group">
+                <label for="accountLoginEmail">البريد الإلكتروني <span class="req">*</span></label>
+                <input id="accountLoginEmail" class="form-control" type="email" maxlength="120" placeholder="name@example.com" required autocomplete="username" dir="ltr" />
+              </div>
+              <div class="form-group">
+                <label for="accountLoginSecret">كود الدخول أو كلمة المرور <span class="req">*</span></label>
+                <input id="accountLoginSecret" class="form-control" type="password" maxlength="72" placeholder="الكود المكوّن من 6 أرقام" required autocomplete="current-password" dir="ltr" />
+                <small class="field-hint">أول دخول يحتاج الكود الذي يرسله لك المشرف.</small>
+              </div>
+              <div class="form-group full form-actions">
+                <button class="btn btn-secondary" type="submit" id="accountLoginSubmit">دخول</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
 
@@ -574,11 +693,23 @@
     </div>
   </div>
 
+  <!-- Public school profile modal -->
+  <div class="modal" id="profileModal" hidden>
+    <div class="modal-backdrop" data-close-profile></div>
+    <div class="modal-card profile-modal-card" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-head">
+        <h3 class="panel-title" id="profileModalTitle">بروفايل المدرسة</h3>
+        <button class="modal-close" type="button" aria-label="إغلاق بروفايل المدرسة" data-close-profile>×</button>
+      </div>
+      <div id="profileModalBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=22"></script>
-  <script src="app.js?v=23"></script>
-  <script src="assistant.js?v=22"></script>
+  <script src="data.js?v=24"></script>
+  <script src="app.js?v=25"></script>
+  <script src="assistant.js?v=24"></script>
   <script src="effects.js?v=21"></script>
   <script src="night.js?v=21"></script>
 </body>
