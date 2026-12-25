@@ -1312,9 +1312,11 @@ window.MT = (function () {
   }
 
   function addParticipation(input) {
+    const account = currentAccount();
+    if (!account) return { ok: false, message: 'سجّل دخول المدرسة أولًا لإضافة مشاركة من صفحة مدرستك.' };
     const data = load();
     const src = input && typeof input === 'object' ? input : {};
-    const schoolId = String(src.schoolId || '').trim();
+    const schoolId = account.schoolId;
     const challengeId = String(src.challengeId || '').trim();
     const studentName = cleanText(src.studentName);
     const grade = cleanText(src.grade);
@@ -1322,7 +1324,7 @@ window.MT = (function () {
     const contact = normalizePhone(rawContact);
     const notes = cleanText(src.notes);
 
-    if (!schoolById(schoolId)) return { ok: false, field: 'schoolId', message: 'اختر مدرسة مسجلة.' };
+    if (!schoolById(schoolId)) return { ok: false, message: 'حساب المدرسة غير مرتبط بمدرسة مسجلة.' };
     const challenge = challengeById(challengeId);
     if (!challenge) return { ok: false, field: 'challengeId', message: 'اختر مسابقة.' };
     if (isChallengeExpired(challenge)) {
@@ -1407,9 +1409,11 @@ window.MT = (function () {
 
   /* --------------------------- الحملات التطوعية --------------------------- */
   function addCampaign(input) {
+    const account = currentAccount();
+    if (!account) return { ok: false, field: 'campaignSchool', message: 'سجّل دخول المدرسة أولًا لإرسال الحملة من صفحة مدرستك.' };
     const data = load();
     const src = input && typeof input === 'object' ? input : {};
-    const schoolId = String(src.schoolId || '').trim();
+    const schoolId = account.schoolId;
     const title = cleanText(src.title);
     const activityType = cleanText(src.activityType);
     const description = cleanText(src.description);
@@ -1419,7 +1423,7 @@ window.MT = (function () {
     const rawImages = Array.isArray(src.images) ? src.images : [];
 
     if (!schoolById(schoolId)) {
-      return { ok: false, field: 'campaignSchool', message: 'سجّل دخول المدرسة أولًا لإرسال الحملة.' };
+      return { ok: false, field: 'campaignSchool', message: 'حساب المدرسة غير مرتبط بمدرسة مسجلة.' };
     }
     if (title.length < 3) {
       return { ok: false, field: 'campaignTitle', message: 'اكتب عنوانًا للحملة (3 أحرف على الأقل).' };

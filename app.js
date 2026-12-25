@@ -14,28 +14,13 @@
     adminCampaignStatus: 'all',
     adminAccountStatus: 'all',
     adminTab: 'participations',
-    adminUnlocked: false,
-    campaignImages: [],
-    imagesBusy: false
+    adminUnlocked: false
   };
 
   const LEGACY_SCHOOL_KEY = 'mt_school_session';
-  const MAX_IMAGE_FILE = 8 * 1024 * 1024;
 
   const SIGNUP_FIELDS = ['signupSchoolName', 'signupManagerName', 'signupCity', 'signupEmail', 'signupWhatsapp', 'signupPassword'];
   const ACCOUNT_LOGIN_FIELDS = ['accountLoginEmail', 'accountLoginSecret'];
-  const PROFILE_FIELDS = ['profileManager', 'profileCity', 'profileWhatsapp', 'profileBio'];
-
-  const REGISTER_FIELDS = {
-    schoolId: 'regSchool', challengeId: 'regChallenge', studentName: 'regStudent',
-    grade: 'regGrade', contact: 'regContact', notes: 'regNotes'
-  };
-
-  const CAMPAIGN_FIELDS = {
-    campaignTitle: 'campaignTitle', campaignType: 'campaignType', campaignDate: 'campaignDate',
-    campaignDescription: 'campaignDescription', campaignLocation: 'campaignLocation',
-    campaignImages: 'campaignImages'
-  };
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
@@ -114,15 +99,6 @@
     toast(message);
   }
 
-  function updateCounters() {
-    const notes = el('regNotes');
-    const notesCount = el('regNotesCount');
-    if (notes && notesCount) notesCount.textContent = notes.value.length;
-    const desc = el('campaignDescription');
-    const descCount = el('campaignDescCount');
-    if (desc && descCount) descCount.textContent = desc.value.length;
-  }
-
   /* ---------------------- جلسة المدرسة (حساب مدير المدرسة) ---------------------- */
   function sessionAccount() {
     return MT.currentAccount();
@@ -153,84 +129,11 @@
     if (wrap) wrap.hidden = false;
   }
 
-  function renderProfile() {
-    const account = sessionAccount();
-    const section = el('profile');
-    if (section) section.hidden = !account;
-    const navLink = el('navProfile');
-    if (navLink) navLink.hidden = !account;
-    if (!account) return;
-    const school = MT.schoolById(account.schoolId);
-    if (!school) return;
-    const profile = MT.schoolProfile(school.id);
-    const badge = el('profileSchoolBadge');
-    if (badge) badge.textContent = school.name;
-
-    const summary = el('profileSummary');
-    if (summary) {
-      summary.innerHTML = [
-        ['المدرسة', school.name],
-        ['مدير المدرسة / المسؤول', account.managerName || school.contact || '—'],
-        ['البريد الإلكتروني', account.email],
-        ['رقم الواتساب', account.whatsapp || '—']
-      ].map((row) => (
-        '<div class="profile-summary-row"><span>' + esc(row[0]) + '</span><span dir="auto">' + esc(row[1]) + '</span></div>'
-      )).join('');
-    }
-
-    const stats = el('profileStats');
-    if (stats && profile) {
-      stats.innerHTML = [
-        '<div class="stat-card"><strong>#' + esc(profile.rank) + '</strong><span>الترتيب من ' + esc(profile.totalSchools) + ' مدرسة</span></div>',
-        '<div class="stat-card"><strong>' + esc(profile.points.total) + '</strong><span>مجموع النقاط</span></div>',
-        '<div class="stat-card"><strong>' + esc(profile.points.competitions) + '</strong><span>نقاط المسابقات (' + esc(profile.approved) + ' مشاركة)</span></div>',
-        '<div class="stat-card"><strong>' + esc(profile.points.campaigns) + '</strong><span>نقاط الحملات التوعوية (' + esc(profile.campaignsCount) + ' حملة)</span></div>'
-      ].join('');
-    }
-
-    // تعبئة نموذج البروفايل دون إزعاج الحقل الذي يكتب فيه المستخدم
-    const fill = (id, value) => {
-      const input = el(id);
-      if (input && document.activeElement !== input) input.value = value == null ? '' : String(value);
-    };
-    fill('profileManager', account.managerName || school.contact || '');
-    fill('profileCity', account.city || (school.city !== 'غير محدد' ? school.city : ''));
-    fill('profileWhatsapp', account.whatsapp || '');
-    fill('profileBio', account.bio || '');
-    const bioCount = el('profileBioCount');
-    const bio = el('profileBio');
-    if (bioCount && bio) bioCount.textContent = bio.value.length;
-
-    const wrap = el('profileCampaigns');
-    if (wrap) {
-      const mine = MT.campaigns()
-        .filter((c) => c.schoolId === school.id)
-        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-      wrap.innerHTML = mine.length ? mine.map((c) => (
-        '<div class="profile-item">' +
-          '<span>' + esc(c.title) + ' <span class="muted">• ' + esc(c.activityType) + '</span></span>' +
-          '<span>' + statusPill(c.status) +
-          (c.status === 'approved' ? ' <span class="points-badge">+' + esc(c.pointsAwarded) + '</span>' : '') + '</span>' +
-        '</div>'
-      )).join('') : '<div class="empty-state">لم ترسل حملات بعد. أرسل حملة توعوية أو تطوعية من قسم الحملات التطوعية.</div>';
-    }
-  }
-
-  function applySchoolPreset() {
-    const select = el('regSchool');
-    const school = sessionSchool();
-    if (!select) return;
-    if (school) {
-      select.value = school.id;
-    } else if (select.value && !MT.schoolById(select.value)) {
-      select.value = '';
-    }
-  }
-
   function syncSessionUI() {
     if (sessionAccount() && !sessionSchool()) MT.logoutAccount();
     const account = sessionAccount();
     const school = account ? MT.schoolById(account.schoolId) : null;
+    const schoolHref = school ? 'school.html?id=' + encodeURIComponent(school.id) : 'school.html';
 
     const loginBtn = el('loginBtn');
     if (loginBtn) {
@@ -251,25 +154,33 @@
       tag.textContent = school ? school.name : '';
     }
 
-    const note = el('campaignLoginNote');
-    const form = el('campaignForm');
-    if (note) note.hidden = !!school;
-    if (form) form.hidden = !school;
+    const guestBtn = el('campaignGuestBtn');
+    const ownerLink = el('campaignOwnerLink');
+    if (guestBtn) guestBtn.hidden = !!school;
+    if (ownerLink) {
+      ownerLink.hidden = !school;
+      if (school) ownerLink.href = schoolHref;
+    }
+
+    const navLink = el('navProfile');
+    if (navLink) {
+      navLink.hidden = !school;
+      if (school) navLink.href = schoolHref;
+    }
+    const goProfile = el('modalGoProfile');
+    if (goProfile && school) goProfile.href = schoolHref;
 
     const box = el('loginSessionBox');
     const forms = el('loginSchoolForms');
     if (box) box.hidden = !school;
     if (forms) forms.hidden = !!school;
     const nameEl = el('sessionSchoolName');
-    if (nameEl && account) nameEl.textContent = account.schoolName;
+    if (nameEl && account && school) nameEl.textContent = school.name;
 
     if (school) {
       const pending = el('accountPendingBox');
       if (pending) pending.hidden = true;
     }
-
-    applySchoolPreset();
-    renderProfile();
   }
 
   /* ----------------------------- نافذة الدخول ----------------------------- */
@@ -319,7 +230,6 @@
     document.body.classList.remove('modal-open');
     clearErrors(el('accountSignupForm'));
     clearErrors(el('accountLoginForm'));
-    clearErrors(el('profileForm'));
     stopPinTimer();
     const pin = el('adminPin');
     if (pin) pin.value = '';
@@ -441,9 +351,7 @@
         '  <div class="card-footer">',
         '    <span class="points-pill">+' + esc(c.points) + ' نقاط</span>',
         '    <span class="deadline' + (expired ? ' deadline-over' : '') + '">' + esc(MT.daysLeftLabel(c.deadline)) + '</span>',
-        expired
-          ? '    <button class="btn btn-outline btn-sm" type="button" disabled>انتهى الموعد</button>'
-          : '    <button class="btn btn-secondary btn-sm" type="button" data-register="' + esc(c.id) + '">سجّل</button>',
+        expired ? '    <span class="status-pill status-pending">انتهى الموعد</span>' : '',
         '  </div>',
         '</article>'
       ].join('');
@@ -486,7 +394,7 @@
       return [
         '<tr>',
         '  <td><span class="rank-badge' + rankClass + '">' + rank + '</span></td>',
-        '  <td><button class="link-btn" type="button" data-profile="' + esc(row.school.id) + '">' + esc(row.school.name) + '</button></td>',
+        '  <td><a class="link-btn" href="school.html?id=' + encodeURIComponent(row.school.id) + '">' + esc(row.school.name) + '</a></td>',
         '  <td>' + esc(row.school.city) + '</td>',
         '  <td>' + esc(row.approved) + '</td>',
         '  <td>' + esc(row.campaigns) + '</td>',
@@ -518,268 +426,13 @@
       const st = MT.schoolStats(school.id);
       return [
         '<tr>',
-        '  <td><button class="link-btn" type="button" data-profile="' + esc(school.id) + '">' + esc(school.name) + '</button></td>',
+        '  <td><a class="link-btn" href="school.html?id=' + encodeURIComponent(school.id) + '">' + esc(school.name) + '</a></td>',
         '  <td>' + esc(school.city) + '</td>',
         '  <td>' + esc(school.contact || '—') + '</td>',
         '  <td><span class="pts-val">' + esc(st.points) + '</span></td>',
         '</tr>'
       ].join('');
     }).join('');
-  }
-
-  /* ------------------------------- التسجيل ------------------------------- */
-  function fillSelects() {
-    const schoolSelect = el('regSchool');
-    const challengeSelect = el('regChallenge');
-    if (!schoolSelect || !challengeSelect) return;
-    const currentSchool = schoolSelect.value;
-    const currentChallenge = challengeSelect.value;
-
-    const schools = MT.schools()
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-
-    schoolSelect.innerHTML = '<option value="">— اختر المدرسة —</option>' + schools.map((s) => (
-      '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — ' + esc(s.city) + '</option>'
-    )).join('');
-
-    const groups = {};
-    MT.challenges().forEach((c) => {
-      if (!groups[c.track]) groups[c.track] = [];
-      groups[c.track].push(c);
-    });
-
-    challengeSelect.innerHTML = '<option value="">— اختر المسابقة —</option>' + MT.TRACKS.map((track) => {
-      const items = groups[track] || [];
-      if (!items.length) return '';
-      return '<optgroup label="' + esc(track) + '">' + items.map((c) => {
-        const expired = MT.isChallengeExpired(c);
-        return '<option value="' + esc(c.id) + '"' + (expired ? ' disabled' : '') + '>' +
-          esc(c.title) + ' (+' + esc(c.points) + ')' + (expired ? ' — انتهى الموعد' : '') + '</option>';
-      }).join('') + '</optgroup>';
-    }).join('');
-
-    schoolSelect.value = currentSchool;
-    challengeSelect.value = currentChallenge;
-    applySchoolPreset();
-  }
-
-  function presetRegistration(challengeId) {
-    fillSelects();
-    const challenge = MT.challengeById(challengeId);
-    if (!challenge) return;
-    if (MT.isChallengeExpired(challenge)) {
-      toast('انتهى موعد هذه المسابقة.');
-      return;
-    }
-    const select = el('regChallenge');
-    select.value = challengeId;
-    document.getElementById('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    flash('#register');
-    setTimeout(() => el('regStudent').focus({ preventScroll: true }), 500);
-    document.dispatchEvent(new CustomEvent('mt:ui', {
-      detail: { type: 'preset', challengeId: challengeId }
-    }));
-  }
-
-  function handleRegister(event) {
-    event.preventDefault();
-    const form = event.target;
-    clearErrors(form);
-
-    const payload = {
-      schoolId: el('regSchool').value,
-      challengeId: el('regChallenge').value,
-      studentName: el('regStudent').value,
-      grade: el('regGrade').value,
-      contact: el('regContact').value,
-      notes: el('regNotes').value
-    };
-
-    if (!payload.schoolId) return showFormError('regSchool', 'اختر مدرسة مسجلة.');
-    if (!payload.challengeId) return showFormError('regChallenge', 'اختر مسابقة.');
-    if (String(payload.studentName || '').trim().length < 3) {
-      return showFormError('regStudent', 'اكتب اسم الطالب أو الطالبة (3 أحرف على الأقل).');
-    }
-
-    const result = MT.addParticipation(payload);
-    if (!result.ok) {
-      showFormError(REGISTER_FIELDS[result.field] || null, result.message);
-      return;
-    }
-
-    form.reset();
-    updateCounters();
-    fillSelects();
-    toast('تم إرسال طلب المشاركة، وسيُراجع من لوحة المشرف.');
-  }
-
-  /* --------------------------- الحملات التطوعية --------------------------- */
-  function fillCampaignTypes() {
-    const select = el('campaignType');
-    if (!select) return;
-    const current = select.value;
-    select.innerHTML = '<option value="">— اختر النوع —</option>' + MT.ACTIVITY_TYPES.map((type) => (
-      '<option value="' + esc(type) + '">' + esc(type) + '</option>'
-    )).join('');
-    if (current) select.value = current;
-    updateCampaignPointsHint();
-  }
-
-  function updateCampaignPointsHint() {
-    const type = el('campaignType');
-    const hint = el('campaignPointsHint');
-    if (!type || !hint) return;
-    const points = MT.campaignPointsFor(type.value);
-    hint.textContent = points
-      ? 'نقاط الحملة عند اعتماد المشرف: +' + points + ' نقطة للمدرسة.'
-      : 'اختر نوع الحملة لمعرفة نقاطها عند الاعتماد.';
-  }
-
-  function encodeImage(img, maxSide) {
-    const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
-    const w = Math.max(1, Math.round((img.width || 1) * scale));
-    const h = Math.max(1, Math.round((img.height || 1) * scale));
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return '';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(img, 0, 0, w, h);
-    for (let q = 0.76; q >= 0.38; q -= 0.08) {
-      const data = canvas.toDataURL('image/jpeg', q);
-      if (data.length <= MT.LIMITS.imageDataMax) return data;
-    }
-    return '';
-  }
-
-  function compressImage(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('read'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('decode'));
-        img.onload = () => {
-          let data = '';
-          const sides = [960, 720, 520];
-          for (let i = 0; i < sides.length; i++) {
-            data = encodeImage(img, sides[i]);
-            if (data) break;
-          }
-          if (data) resolve(data);
-          else reject(new Error('large'));
-        };
-        img.src = String(reader.result || '');
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleCampaignImages(event) {
-    const input = event.target;
-    const files = Array.prototype.slice.call(input.files || []);
-    input.value = '';
-    if (!files.length) return;
-
-    const max = MT.LIMITS.campaignImages;
-    const remaining = max - state.campaignImages.length;
-    if (remaining <= 0) {
-      fieldError('campaignImages', 'الحد الأقصى ' + max + ' صور للحملة.');
-      return;
-    }
-    if (files.length > remaining) toast('يمكن إضافة ' + max + ' صور كحد أقصى للحملة.');
-    const picked = files.slice(0, remaining);
-    const accepted = [];
-    const submitBtn = el('campaignSubmit');
-    state.imagesBusy = true;
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.setAttribute('aria-busy', 'true');
-      submitBtn.textContent = 'جاري تجهيز الصور…';
-    }
-    try {
-      for (let i = 0; i < picked.length; i++) {
-        const file = picked[i];
-        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
-          toast('صيغة غير مدعومة: ' + file.name + ' (المسموح PNG أو JPG أو WebP).');
-          continue;
-        }
-        if (file.size > MAX_IMAGE_FILE) {
-          toast('الصورة كبيرة جدًا (الحد 8 ميجابايت): ' + file.name);
-          continue;
-        }
-        try {
-          accepted.push(await compressImage(file));
-        } catch (err) {
-          toast('تعذّر قراءة الصورة: ' + file.name);
-        }
-      }
-    } finally {
-      state.imagesBusy = false;
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.removeAttribute('aria-busy');
-        submitBtn.textContent = 'إرسال الحملة للمشرف';
-      }
-    }
-    state.campaignImages = state.campaignImages.concat(accepted).slice(0, max);
-    if (state.campaignImages.length) fieldError('campaignImages', '');
-    renderCampaignPreviews();
-  }
-
-  function renderCampaignPreviews() {
-    const wrap = el('campaignPreviews');
-    if (!wrap) return;
-    wrap.innerHTML = state.campaignImages.map((src, index) => (
-      '<div class="img-preview">' +
-        '<img src="' + esc(src) + '" alt="صورة الحملة رقم ' + (index + 1) + '" />' +
-        '<button class="img-remove" type="button" data-remove-image="' + index + '" aria-label="حذف الصورة رقم ' + (index + 1) + '">×</button>' +
-      '</div>'
-    )).join('');
-  }
-
-  function handleCampaignSubmit(event) {
-    event.preventDefault();
-    const form = event.target;
-    clearErrors(form);
-
-    if (state.imagesBusy) {
-      toast('انتظر حتى ينتهي تجهيز الصور.');
-      return;
-    }
-
-    const school = sessionSchool();
-    if (!school) {
-      toast('سجّل دخول المدرسة أولًا لإرسال الحملة.');
-      openLoginModal('school');
-      return;
-    }
-
-    const payload = {
-      schoolId: school.id,
-      title: el('campaignTitle').value,
-      activityType: el('campaignType').value,
-      date: el('campaignDate').value,
-      location: el('campaignLocation').value,
-      participants: el('campaignParticipants').value,
-      description: el('campaignDescription').value,
-      images: state.campaignImages.slice()
-    };
-
-    const result = MT.addCampaign(payload);
-    if (!result.ok) {
-      showFormError(CAMPAIGN_FIELDS[result.field] || null, result.message);
-      return;
-    }
-
-    form.reset();
-    state.campaignImages = [];
-    renderCampaignPreviews();
-    updateCounters();
-    toast('تم إرسال الحملة للمشرف، وستظهر في المعرض بعد اعتمادها وتُضاف نقاطها للمدرسة.');
   }
 
   function renderCampaigns() {
@@ -799,7 +452,7 @@
       const cover = c.images.length ? c.images[0] : '';
       const meta = [
         '<span class="card-meta-item" title="المدرسة">🏫 ' + (school
-          ? '<button class="link-btn" type="button" data-profile="' + esc(school.id) + '">' + esc(school.name) + '</button>'
+          ? '<a class="link-btn" href="school.html?id=' + encodeURIComponent(school.id) + '">' + esc(school.name) + '</a>'
           : 'مدرسة') + '</span>',
         c.date ? '<span class="card-meta-item" title="تاريخ الحملة">📅 ' + esc(MT.formatDate(c.date)) + '</span>' : '',
         c.location ? '<span class="card-meta-item" title="مكان الحملة">📍 ' + esc(c.location) + '</span>' : '',
@@ -828,101 +481,7 @@
     }).join('');
   }
 
-  /* --------------------------- البروفايل العام وآخر الصور --------------------------- */
-  let lastProfileFocus = null;
-
-  function openProfileModal(schoolId) {
-    const profile = MT.schoolProfile(schoolId);
-    if (!profile) {
-      toast('المدرسة غير موجودة.');
-      return;
-    }
-    const modal = el('profileModal');
-    const body = el('profileModalBody');
-    if (!modal || !body) return;
-    lastProfileFocus = document.activeElement;
-    body.innerHTML = renderPublicProfile(profile);
-    modal.hidden = false;
-    document.body.classList.add('modal-open');
-    const closeBtn = modal.querySelector('.modal-close');
-    if (closeBtn) window.setTimeout(() => closeBtn.focus(), 30);
-  }
-
-  function closeProfileModal() {
-    const modal = el('profileModal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    const login = el('loginModal');
-    if (!login || login.hidden) document.body.classList.remove('modal-open');
-    if (lastProfileFocus && typeof lastProfileFocus.focus === 'function') lastProfileFocus.focus();
-  }
-
-  function renderPublicProfile(profile) {
-    const school = profile.school;
-    const bio = profile.account && profile.account.bio
-      ? profile.account.bio
-      : 'مدرسة مشاركة في منصة «مدرستي تتنافس» في المسارات التنافسية والحملات التوعوية والتطوعية.';
-    const manager = profile.account && profile.account.managerName ? profile.account.managerName : (school.contact || '');
-    const meta = [
-      '<span class="card-meta-item" title="المدينة">📍 ' + esc(school.city) + '</span>',
-      manager ? '<span class="card-meta-item" title="مدير المدرسة">👤 ' + esc(manager) + '</span>' : '',
-      '<span class="card-meta-item" title="الترتيب">🏆 الترتيب #' + esc(profile.rank) + ' من ' + esc(profile.totalSchools) + '</span>'
-    ].join('');
-    const campaigns = profile.campaigns.length ? profile.campaigns.map((c) => {
-      const cover = c.images.length
-        ? '<img src="' + esc(c.images[0]) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
-        : '<div class="campaign-cover campaign-cover--empty" aria-hidden="true">🌱</div>';
-      const extra = c.images.length > 1
-        ? '<div class="admin-campaign-images">' + c.images.slice(1).map((src) => (
-            '<img src="' + esc(src) + '" alt="صورة من حملة ' + esc(c.title) + '" loading="lazy" />'
-          )).join('') + '</div>'
-        : '';
-      return [
-        '<article class="profile-campaign">',
-        cover,
-        '<div>',
-        '  <span class="badge-track">' + esc(c.activityType) + '</span>',
-        '  <h5>' + esc(c.title) + '</h5>',
-        '  <p>' + esc(c.description) + '</p>',
-        '  <div class="card-meta">',
-        '    <span class="card-meta-item">🏅 +' + esc(c.pointsAwarded) + ' نقطة</span>',
-        c.date ? '    <span class="card-meta-item">📅 ' + esc(MT.formatDate(c.date)) + '</span>' : '',
-        c.location ? '    <span class="card-meta-item">📍 ' + esc(c.location) + '</span>' : '',
-        '  </div>',
-        extra,
-        '</div>',
-        '</article>'
-      ].join('');
-    }).join('') : '<div class="empty-state">لا توجد حملات منشورة لهذه المدرسة بعد.</div>';
-    const participations = profile.participations.length ? profile.participations.map((p) => (
-      '<div class="profile-item">' +
-        '<span>' + esc(p.studentName) + (p.grade ? ' <span class="muted">• ' + esc(p.grade) + '</span>' : '') + '</span>' +
-        '<span>' + esc(p.challenge ? p.challenge.title : 'مسابقة') +
-        ' <span class="points-badge">+' + esc(p.pointsAwarded) + '</span></span>' +
-      '</div>'
-    )).join('') : '<div class="empty-state">لا توجد مشاركات معتمدة لهذه المدرسة بعد.</div>';
-
-    return [
-      '<div class="profile-hero">',
-      '  <div class="profile-avatar" aria-hidden="true">🏫</div>',
-      '  <div class="profile-hero-body">',
-      '    <h3>' + esc(school.name) + '</h3>',
-      '    <div class="card-meta">' + meta + '</div>',
-      '    <p class="profile-bio">' + esc(bio) + '</p>',
-      '    <div class="profile-badges">',
-      '      <span class="profile-badge profile-badge--total">' + esc(profile.points.total) + ' نقطة</span>',
-      '      <span class="profile-badge">نقاط المسابقات: ' + esc(profile.points.competitions) + '</span>',
-      '      <span class="profile-badge">نقاط الحملات التوعوية: ' + esc(profile.points.campaigns) + '</span>',
-      '    </div>',
-      '  </div>',
-      '</div>',
-      '<h4 class="profile-heading">الحملات المنشورة <span class="status-pill status-approved">' + esc(profile.campaignsCount) + ' حملة</span></h4>',
-      '<div class="profile-campaigns">' + campaigns + '</div>',
-      '<h4 class="profile-heading">الإنجازات في المسابقات <span class="status-pill status-approved">' + esc(profile.approved) + ' مشاركة</span></h4>',
-      '<div class="profile-list">' + participations + '</div>'
-    ].join('');
-  }
-
+  /* --------------------------- آخر صور الحملات --------------------------- */
   function renderLatestImages() {
     const wrap = el('latestImages');
     if (!wrap) return;
@@ -932,10 +491,10 @@
       return;
     }
     wrap.innerHTML = list.map((item) => (
-      '<button class="latest-card" type="button" data-profile="' + esc(item.schoolId) + '" aria-label="فتح بروفايل ' + esc(item.schoolName) + '">' +
+      '<a class="latest-card" href="school.html?id=' + encodeURIComponent(item.schoolId) + '" aria-label="فتح صفحة ' + esc(item.schoolName) + '">' +
         '<img src="' + esc(item.image) + '" alt="' + esc(item.title) + '" loading="lazy" />' +
         '<span class="latest-caption"><strong>' + esc(item.schoolName) + '</strong><span>' + esc(item.title) + '</span></span>' +
-      '</button>'
+      '</a>'
     )).join('');
   }
 
@@ -980,37 +539,13 @@
   }
 
   function afterSchoolLogin() {
-    clearErrors(el('registerForm'));
-    fillSelects();
     syncSessionUI();
     closeLoginModal();
     const school = sessionSchool();
     if (school) {
       toast('تم دخول المدرسة: ' + school.name);
-      const section = el('profile');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        flash(section);
-      }
+      window.location.href = 'school.html?id=' + encodeURIComponent(school.id);
     }
-  }
-
-  function handleProfileSave(event) {
-    event.preventDefault();
-    const form = event.target;
-    clearErrors(form);
-    const result = MT.updateAccountProfile({
-      managerName: el('profileManager').value,
-      city: el('profileCity').value,
-      whatsapp: el('profileWhatsapp').value,
-      bio: el('profileBio').value
-    });
-    if (!result.ok) {
-      showFormError(result.field || null, result.message);
-      return;
-    }
-    renderProfile();
-    toast('تم حفظ بيانات البروفايل.');
   }
 
   /* ------------------------------- المشرف ------------------------------- */
@@ -1257,27 +792,6 @@
       renderLeaderboard();
     });
 
-    el('challengesGrid').addEventListener('click', (event) => {
-      const button = event.target.closest('[data-register]');
-      if (!button) return;
-      presetRegistration(button.dataset.register);
-    });
-
-    // نموذج تسجيل المشاركة
-    el('registerForm').addEventListener('submit', handleRegister);
-    el('registerForm').addEventListener('input', (event) => {
-      const key = Object.keys(REGISTER_FIELDS).find((k) => REGISTER_FIELDS[k] === event.target.id);
-      if (key) fieldError(event.target.id, '');
-      updateCounters();
-    });
-    el('registerForm').addEventListener('reset', () => {
-      clearErrors(el('registerForm'));
-      window.setTimeout(() => {
-        updateCounters();
-        applySchoolPreset();
-      }, 0);
-    });
-
     // نافذة الدخول
     const loginBtn = el('loginBtn');
     if (loginBtn) loginBtn.addEventListener('click', () => openLoginModal('school'));
@@ -1288,10 +802,7 @@
       btn.addEventListener('click', closeLoginModal);
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        closeProfileModal();
-        closeLoginModal();
-      }
+      if (event.key === 'Escape') closeLoginModal();
       trapModalFocus(event);
     });
     document.querySelectorAll('[data-login-tab]').forEach((btn) => {
@@ -1324,18 +835,6 @@
       });
     }
 
-    const modalGoProfile = el('modalGoProfile');
-    if (modalGoProfile) {
-      modalGoProfile.addEventListener('click', () => {
-        closeLoginModal();
-        const section = el('profile');
-        if (section) {
-          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          flash(section);
-        }
-      });
-    }
-
     const modalLogout = el('modalSchoolLogout');
     if (modalLogout) {
       modalLogout.addEventListener('click', () => {
@@ -1343,90 +842,6 @@
         closeLoginModal();
         syncSessionUI();
         toast('تم تسجيل خروج المدرسة.');
-      });
-    }
-
-    // نموذج بروفايل المدرسة
-    const profileForm = el('profileForm');
-    if (profileForm) {
-      profileForm.addEventListener('submit', handleProfileSave);
-      profileForm.addEventListener('input', (event) => {
-        if (PROFILE_FIELDS.indexOf(event.target.id) !== -1) fieldError(event.target.id, '');
-        const bio = el('profileBio');
-        const count = el('profileBioCount');
-        if (bio && count) count.textContent = bio.value.length;
-      });
-    }
-    const profileView = el('profileViewPublic');
-    if (profileView) {
-      profileView.addEventListener('click', () => {
-        const school = sessionSchool();
-        if (school) openProfileModal(school.id);
-      });
-    }
-
-    // فتح بروفايل المدرسة العام من لوحة الترتيب والمدارس والصور والحملات
-    const latestWrap = el('latestImages');
-    if (latestWrap) {
-      latestWrap.addEventListener('click', (event) => {
-        const card = event.target.closest('[data-profile]');
-        if (card) openProfileModal(card.dataset.profile);
-      });
-    }
-    const leaderBody = el('leaderboardBody');
-    if (leaderBody) {
-      leaderBody.addEventListener('click', (event) => {
-        const btn = event.target.closest('[data-profile]');
-        if (btn) openProfileModal(btn.dataset.profile);
-      });
-    }
-    const schoolsBody = el('schoolsBody');
-    if (schoolsBody) {
-      schoolsBody.addEventListener('click', (event) => {
-        const btn = event.target.closest('[data-profile]');
-        if (btn) openProfileModal(btn.dataset.profile);
-      });
-    }
-    const galleryWrap = el('campaignsGallery');
-    if (galleryWrap) {
-      galleryWrap.addEventListener('click', (event) => {
-        const btn = event.target.closest('[data-profile]');
-        if (btn) openProfileModal(btn.dataset.profile);
-      });
-    }
-    document.querySelectorAll('[data-close-profile]').forEach((btn) => {
-      btn.addEventListener('click', closeProfileModal);
-    });
-
-    // نموذج الحملة التطوعية
-    const campaignForm = el('campaignForm');
-    if (campaignForm) {
-      campaignForm.addEventListener('submit', handleCampaignSubmit);
-      campaignForm.addEventListener('input', (event) => {
-        const key = Object.keys(CAMPAIGN_FIELDS).find((k) => CAMPAIGN_FIELDS[k] === event.target.id);
-        if (key) fieldError(event.target.id, '');
-        updateCounters();
-      });
-      campaignForm.addEventListener('reset', () => {
-        state.campaignImages = [];
-        clearErrors(campaignForm);
-        renderCampaignPreviews();
-        window.setTimeout(updateCounters, 0);
-        window.setTimeout(updateCampaignPointsHint, 0);
-      });
-    }
-    const campaignType = el('campaignType');
-    if (campaignType) campaignType.addEventListener('change', updateCampaignPointsHint);
-    const campaignImages = el('campaignImages');
-    if (campaignImages) campaignImages.addEventListener('change', handleCampaignImages);
-    const previews = el('campaignPreviews');
-    if (previews) {
-      previews.addEventListener('click', (event) => {
-        const btn = event.target.closest('[data-remove-image]');
-        if (!btn) return;
-        const index = Number(btn.dataset.removeImage);
-        state.campaignImages.splice(index, 1);
-        renderCampaignPreviews();
       });
     }
 
@@ -1489,7 +904,7 @@
       });
     }
 
-    // طلبات تسجيل المدارس وبروفايلاتها
+    // طلبات تسجيل المدارس
     const accountAdminFilter = el('accountAdminFilter');
     if (accountAdminFilter) {
       accountAdminFilter.addEventListener('change', (event) => {
@@ -1711,12 +1126,10 @@
     renderLeaderboard();
     renderPointsRules();
     renderSchools();
-    fillSelects();
     renderCampaigns();
     renderLatestImages();
     renderAdminGate();
     syncSessionUI();
-    updateCounters();
   }
 
   function init() {
@@ -1724,9 +1137,11 @@
     if (year) year.textContent = new Date().getFullYear();
     try { localStorage.removeItem(LEGACY_SCHOOL_KEY); } catch (err) { /* التخزين معطل */ }
     state.adminUnlocked = MT.hasAdminSession();
-    fillCampaignTypes();
     bindEvents();
     renderAll();
+    let wantsLogin = '';
+    try { wantsLogin = new URLSearchParams(window.location.search).get('login') || ''; } catch (err) { wantsLogin = ''; }
+    if (wantsLogin === 'school' || wantsLogin === 'admin') openLoginModal(wantsLogin);
   }
 
   if (document.readyState === 'loading') {
@@ -1738,7 +1153,6 @@
   // واجهة صغيرة يستخدمها المساعد
   window.APP_UI = {
     setTrack: (track) => setTrack(track),
-    presetRegistration: presetRegistration,
     openLogin: openLoginModal,
     flash: flash,
     toast: toast

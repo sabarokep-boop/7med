@@ -1092,3 +1092,58 @@ body.modal-open { overflow: hidden; }
   .profile-campaign img, .profile-campaign .campaign-cover { height: 150px; }
   .stat-cards { grid-template-columns: 1fr 1fr; }
 }
+
+/* =============================================================
+   صفحة المدرسة المستقلة (school.html)
+   ============================================================= */
+a.latest-card { text-decoration: none; color: inherit; }
+a.link-btn { text-decoration-style: dotted; }
+
+.school-main {
+  max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 3.2rem;
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+/* إلغاء أنماط section العامة داخل صفحة المدرسة حتى لا تتكرر الهوامش */
+.school-main section {
+  max-width: none; margin: 0; padding: 1.45rem; scroll-margin-top: 0;
+}
+.school-main .empty-state { text-align: center; }
+
+.school-hero {
+  background:
+    radial-gradient(500px 200px at 100% 0%, rgba(var(--glow-rgb), 0.12), transparent 70%),
+    var(--surface);
+}
+.school-hero .profile-hero { align-items: center; }
+.school-avatar {
+  width: 84px; height: 84px; border-radius: 24px; font-size: 2.4rem;
+  box-shadow: var(--shadow-glow);
+}
+.school-title { font-size: 1.6rem; font-weight: 900; color: var(--text); line-height: 1.35; }
+.school-hero .profile-bio { font-size: 0.95rem; margin: 0.75rem 0; }
+.school-hero .profile-badges { align-items: center; }
+
+.owner-panel { border-color: rgba(var(--glow-rgb), 0.35); }
+.owner-panel .section-sub { margin-bottom: 0.9rem; }
+.owner-panel .form-grid { margin-top: 0.4rem; }
+
+.school-feed { display: grid; gap: 0.85rem; }
+.feed-card {
+  padding: 0.95rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--violet-soft); display: flex; flex-direction: column; gap: 0.25rem;
+}
+.feed-card-head { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.feed-card-head .badge-track { margin-bottom: 0; }
+.feed-card h4 { font-size: 1rem; font-weight: 800; color: var(--text); }
+.feed-meta { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.feed-desc { font-size: 0.85rem; color: var(--muted); max-width: 70ch; }
+.feed-foot { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
+.profile-campaign h4 { font-size: 0.98rem; font-weight: 800; color: var(--text); margin: 0.25rem 0 0.2rem; }
+.profile-campaign .badge-track { margin-bottom: 0.2rem; }
+
+@media (max-width: 600px) {
+  .school-main { padding: 1.2rem 0.9rem 2.4rem; }
+  .school-main section { padding: 1.1rem; }
+  .school-title { font-size: 1.28rem; }
+  .school-avatar { width: 64px; height: 64px; border-radius: 18px; font-size: 1.9rem; }
+}

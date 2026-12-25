@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <title>صفحة المدرسة | مدرستي تتنافس</title>
+  <meta name="description" content="صفحة مستقلة لمدرسة على منصة مدرستي تتنافس: الإنجازات والمشاركات والحملات التوعوية والنقاط. صاحب الحساب يرفع المحتوى والزوار يتصفحون فقط." />
+  <meta name="theme-color" content="#071820" />
+  <meta name="author" content="محمد عبدالله بارشيد، محمد سرور بامزعب" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/logo-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="night.css?v=22" />
+</head>
+<body class="school-page">
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
+  <noscript><div class="noscript">هذه الصفحة تحتاج تشغيل JavaScript في المتصفح لعرض صفحة المدرسة.</div></noscript>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <img class="brand-logo" src="assets/logo.png?v=1" width="52" height="52" alt="شعار مدرستي تتنافس" />
+        <div class="brand-text">
+          <span class="brand-title">مدرستي تتنافس</span>
+          <span class="brand-slogan">بالعِلم نتنافس، وبالمعرفة نرتقي</span>
+        </div>
+      </a>
+
+      <nav aria-label="التنقل الرئيسي">
+        <a href="index.html">الرئيسية</a>
+        <a href="index.html#competitions">المسابقات</a>
+        <a href="index.html#leaderboard">لوحة الترتيب</a>
+        <a href="index.html#latest">آخر الصور</a>
+        <a href="index.html#campaigns">الحملات التطوعية</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm header-login" id="pageLoginBtn" href="index.html?login=school">دخول</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="تبديل وضع ألوان الموقع" aria-pressed="false">
+        <span class="tt-icon" aria-hidden="true">☀️</span><span class="tt-label">نهاري</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="school-main">
+    <div id="schoolLoading" class="empty-state">جاري تحميل صفحة المدرسة…</div>
+
+    <div id="schoolMissing" class="panel" hidden>
+      <div class="panel-header">
+        <h2 class="panel-title">المدرسة غير موجودة</h2>
+      </div>
+      <p class="section-sub">تأكد من الرابط أو اختر مدرسة من <a class="link-btn" href="index.html#schools">قائمة المدارس</a> في الصفحة الرئيسية.</p>
+    </div>
+
+    <div id="schoolContent" hidden>
+      <section class="panel school-hero" id="schoolHero" aria-label="بيانات المدرسة"></section>
+
+      <section class="panel" aria-label="نظام النقاط">
+        <div class="panel-header">
+          <h3 class="panel-title">التصنيف والنقاط</h3>
+          <span class="status-pill status-approved" id="schoolModePill">صفحة عامة</span>
+        </div>
+        <div class="stat-cards" id="schoolStats"></div>
+      </section>
+
+      <!-- Guest notice: viewers can only browse -->
+      <section class="panel" id="guestCta">
+        <div class="panel-header">
+          <h3 class="panel-title">صفحة عامة للتصفح</h3>
+        </div>
+        <p class="section-sub" id="guestCtaText">أنت تشاهد صفحة المدرسة للتصفح فقط. الزائر لا يستطيع إضافة مشاركات أو حملات أو تعديل شيء.</p>
+        <div class="admin-actions" style="margin-top:0.8rem;">
+          <a class="btn btn-primary btn-sm" href="index.html?login=school" id="guestLoginLink">تسجيل مدرسة / دخول</a>
+          <a class="btn btn-outline btn-sm" href="school.html" id="guestOwnPageLink" hidden>صفحة مدرستي</a>
+        </div>
+      </section>
+
+      <!-- Owner-only upload panel -->
+      <section class="panel owner-panel" id="ownerPanel" hidden>
+        <div class="panel-header">
+          <h3 class="panel-title">لوحة صفحة المدرسة</h3>
+          <span class="status-pill status-approved">أنت صاحب الحساب — يمكنك الإضافة والتعديل</span>
+        </div>
+        <div class="admin-tabs" role="tablist" aria-label="خيارات صفحة المدرسة">
+          <button class="chip active" type="button" role="tab" aria-selected="true" data-owner-tab="participation">إضافة مشاركة</button>
+          <button class="chip" type="button" role="tab" aria-selected="false" data-owner-tab="campaign">إرسال حملة</button>
+          <button class="chip" type="button" role="tab" aria-selected="false" data-owner-tab="profile">تعديل الصفحة</button>
+        </div>
+
+        <div id="ownerParticipation">
+          <p class="section-sub">أضف مشاركة طالب في مسابقة تنافسية. تُنشر في صفحة المدرسة بعد اعتماد المشرف وتُضاف نقاطها للمدرسة.</p>
+          <form id="participationForm" class="form-grid" novalidate>
+            <div class="form-group full">
+              <label for="partChallenge">المسابقة <span class="req">*</span></label>
+              <select id="partChallenge" class="form-control" required></select>
+              <small class="field-hint">المسابقات التنافسية فقط، والمنتهية غير متاحة.</small>
+            </div>
+            <div class="form-group">
+              <label for="partStudent">اسم الطالب / الطالبة <span class="req">*</span></label>
+              <input id="partStudent" class="form-control" placeholder="الاسم الثلاثي" maxlength="60" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="partGrade">الصف</label>
+              <input id="partGrade" class="form-control" placeholder="الثاني ثانوي" maxlength="30" list="partGradesList" />
+              <datalist id="partGradesList">
+                <option value="الأول ثانوي"></option>
+                <option value="الثاني ثانوي"></option>
+                <option value="الثالث ثانوي"></option>
+                <option value="متنوع"></option>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="partContact">هاتف التواصل</label>
+              <input id="partContact" class="form-control" placeholder="7XXXXXXXX" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" />
+              <small class="field-hint">أرقام فقط (7 إلى 15 رقمًا).</small>
+            </div>
+            <div class="form-group">
+              <label for="partNotes">ملاحظات (اختياري)</label>
+              <textarea id="partNotes" class="form-control" rows="2" placeholder="أي تفاصيل إضافية…" maxlength="300"></textarea>
+            </div>
+            <div class="form-group full form-actions">
+              <button class="btn btn-primary" type="submit">إرسال المشاركة للمشرف</button>
+              <button class="btn btn-outline" type="reset">مسح الحقول</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ownerCampaign" hidden>
+          <p class="section-sub">أرسل حملة توعوية أو تطوعية بصورها. تُنشر في الصفحة الرئيسية وفي صفحة المدرسة بعد اعتماد المشرف وتُضاف نقاطها للمدرسة.</p>
+          <form id="campaignForm" class="form-grid" novalidate>
+            <div class="form-group full">
+              <label for="campaignTitle">عنوان الحملة <span class="req">*</span></label>
+              <input id="campaignTitle" class="form-control" placeholder="مثال: حملة تشجير ساحة المدرسة" maxlength="80" required />
+              <small class="field-hint">عنوان قصير يوضح نوع الحملة ومكانها.</small>
+            </div>
+            <div class="form-group">
+              <label for="campaignType">نوع الحملة <span class="req">*</span></label>
+              <select id="campaignType" class="form-control" required></select>
+              <small class="field-hint" id="campaignPointsHint"></small>
+            </div>
+            <div class="form-group">
+              <label for="campaignDate">تاريخ الحملة</label>
+              <input id="campaignDate" class="form-control" type="date" />
+            </div>
+            <div class="form-group">
+              <label for="campaignLocation">مكان الحملة</label>
+              <input id="campaignLocation" class="form-control" placeholder="ساحة المدرسة / الحي" maxlength="60" />
+            </div>
+            <div class="form-group">
+              <label for="campaignParticipants">عدد المشاركين</label>
+              <input id="campaignParticipants" class="form-control" type="number" inputmode="numeric" min="0" max="9999" placeholder="مثال: 30" />
+            </div>
+            <div class="form-group full">
+              <label for="campaignDescription">وصف الحملة <span class="req">*</span></label>
+              <textarea id="campaignDescription" class="form-control" rows="4" placeholder="ماذا فعلتم؟ كم شتلة زرعتم؟ وما الأثر؟" maxlength="800" required></textarea>
+              <small class="field-hint">من 10 إلى 800 حرف. <span id="campaignDescCount">0</span>/800</small>
+            </div>
+            <div class="form-group full">
+              <label for="campaignImages">صور الحملة <span class="req">*</span></label>
+              <input id="campaignImages" class="form-control file-input" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+              <small class="field-hint">من صورة إلى 4 صور. تُضغط الصور تلقائيًا قبل الإرسال.</small>
+              <div class="img-previews" id="campaignPreviews"></div>
+            </div>
+            <div class="form-group full form-actions">
+              <button class="btn btn-primary" type="submit" id="campaignSubmit">إرسال الحملة للمشرف</button>
+              <button class="btn btn-outline" type="reset" id="campaignReset">مسح الحقول</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ownerProfile" hidden>
+          <p class="section-sub">عدّل بيانات صفحة المدرسة. يظهر الاسم والمدينة والمسؤول والنبذة للزوار.</p>
+          <form id="profileForm" class="form-grid" novalidate>
+            <div class="form-group">
+              <label for="profileManager">مدير المدرسة / المسؤول <span class="req">*</span></label>
+              <input id="profileManager" class="form-control" maxlength="60" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="profileCity">المدينة</label>
+              <input id="profileCity" class="form-control" maxlength="40" autocomplete="address-level2" />
+            </div>
+            <div class="form-group">
+              <label for="profileWhatsapp">رقم الواتساب <span class="req">*</span></label>
+              <input id="profileWhatsapp" class="form-control" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" dir="ltr" />
+              <small class="field-hint">أرقام فقط (7 إلى 15 رقمًا).</small>
+            </div>
+            <div class="form-group">
+              <label for="profileBio">نبذة عن المدرسة</label>
+              <textarea id="profileBio" class="form-control" rows="3" maxlength="500" placeholder="اكتب نبذة قصيرة عن المدرسة وإنجازاتها…"></textarea>
+              <small class="field-hint"><span id="profileBioCount">0</span>/500</small>
+            </div>
+            <div class="form-group full form-actions">
+              <button class="btn btn-primary" type="submit">حفظ بيانات الصفحة</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Read-only feed for visitors; owner sees own pending items too -->
+      <section class="panel" aria-label="مشاركات المدرسة">
+        <div class="panel-header">
+          <h2 class="panel-title">المشاركات والإنجازات</h2>
+          <span class="status-pill status-approved" id="partCount">0 مشاركة</span>
+        </div>
+        <div class="school-feed" id="schoolParticipations"></div>
+      </section>
+
+      <section class="panel" aria-label="حملات المدرسة">
+        <div class="panel-header">
+          <h2 class="panel-title">الحملات التوعوية والتطوعية</h2>
+          <span class="status-pill status-approved" id="campCount">0 حملة</span>
+        </div>
+        <div class="school-feed" id="schoolCampaigns"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>مدرستي تتنافس</strong>
+        <small>بالعِلم نتنافس، وبالمعرفة نرتقي — ساحل حضرموت</small>
+      </div>
+      <div>
+        <small>إعداد وتأسيس: محمد عبدالله بارشيد<br>محمد سرور بامزعب</small>
+        <small>© <span id="year">2026</span> جميع الحقوق محفوظة</small>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js?v=25"></script>
+  <script src="school.js?v=1"></script>
+  <script src="night.js?v=21"></script>
+</body>
+</html>
